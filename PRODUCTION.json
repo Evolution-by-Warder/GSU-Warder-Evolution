@@ -2,11 +2,70 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-11-29",
+  "approved_on": "2026-11-30",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "7d264a491b89864ef54232e9a32c70f4ab1a2c3f",
+  "source_commit": "fc76985308af220a4e7569aaf6b1c6f27a2528aa",
   "release": {
+    "version": "0.41.14",
+    "tag": "v0.41.14",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.14/enigma2-plugin-extensions-gsu_0.41.14_all.ipk",
+    "sha256": "8934380f59277b3511202782ce5b6cc01e4ece31fc1f4376ecaaf9e259b050e9",
+    "bytes": 22239470,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.14",
+    "notes": "You can reinstall the plugin from the update menu and keep your settings.",
+    "notes_i18n": {
+      "al": "Tani mund ta riinstaloni shtojcën nga menuja e përditësimeve duke ruajtur cilësimet.",
+      "cs": "Plugin můžete znovu nainstalovat z nabídky aktualizací se zachováním nastavení.",
+      "de": "Das Plugin lässt sich über das Update-Menü erneut installieren. Die Einstellungen bleiben erhalten.",
+      "el": "Μπορείτε να επανεγκαταστήσετε το πρόσθετο από το μενού ενημερώσεων διατηρώντας τις ρυθμίσεις σας.",
+      "en": "You can reinstall the plugin from the update menu and keep your settings.",
+      "es": "Puedes reinstalar el complemento desde el menú de actualización y conservar tus ajustes.",
+      "et": "Lisamooduli saab värskendusmenüüst uuesti paigaldada, säilitades seaded.",
+      "fa": "می‌توانید افزونه را از منوی به‌روزرسانی دوباره نصب کنید و تنظیمات خود را حفظ کنید.",
+      "fr": "Vous pouvez réinstaller le plugin depuis le menu de mise à jour en conservant vos réglages.",
+      "hu": "A bővítmény a frissítési menüből a beállítások megtartásával újratelepíthető.",
+      "it": "Puoi reinstallare il plugin dal menu degli aggiornamenti mantenendo le impostazioni.",
+      "lt": "Papildinį galite iš naujo įdiegti per naujinimų meniu ir išsaugoti nuostatas.",
+      "nl": "Je kunt de plug-in opnieuw installeren via het updatemenu met behoud van je instellingen.",
+      "pl": "Wtyczkę można zainstalować ponownie z menu aktualizacji, zachowując ustawienia.",
+      "pt": "Pode reinstalar o plugin a partir do menu de atualização e manter as suas definições.",
+      "ro": "Poți reinstala extensia din meniul de actualizare păstrând setările.",
+      "ru": "Можно переустановить плагин из меню обновления с сохранением настроек.",
+      "sk": "Plugin môžeš preinštalovať z ponuky aktualizácií. Tvoje nastavenia zostanú zachované.",
+      "tr": "Eklentiyi güncelleme menüsünden ayarlarınızı koruyarak yeniden kurabilirsiniz.",
+      "uk": "Плагін можна перевстановити з меню оновлення зі збереженням налаштувань.",
+      "zh": "可以从更新菜单重新安装插件并保留设置。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJmYzc2OTg1MzA4YWYyMjBhNGU3NTY5YWFmNmIxYzZmMjdhMjUyOGFhIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiODkzNDM4MGY1OTI3N2IzNTExMjAyNzgyY2U1YjZjYzAxZTRlY2UzMWZjMWY0Mzc2ZWNhYWY5ZTI1OWIwNTBlOSIsInZlcnppYSI6IjAuNDEuMTQiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjE0In0K",
+      "podpis_b64": "MwJCYUOQaeioBfWniKWIWNgKZXWg4VFA5gsnl6i3I/PjpJ3HuLFtAOx6qKEYYOHFVmHWL6V7Zc92rChAuOkzDg=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "fc76985308af220a4e7569aaf6b1c6f27a2528aa",
+    "workflow_run": 46420612119,
+    "bytes": 22239470,
+    "sha256": "8934380f59277b3511202782ce5b6cc01e4ece31fc1f4376ecaaf9e259b050e9",
+    "release": "v0.41.14"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.14",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "fc76985308af220a4e7569aaf6b1c6f27a2528aa",
+  "previous_release": {
     "version": "0.41.13",
     "tag": "v0.41.13",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.13/enigma2-plugin-extensions-gsu_0.41.13_all.ipk",
@@ -40,65 +99,6 @@
     "warder_signature": {
       "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI3ZDI2NGE0OTFiODk4NjRlZjU0MjMyZTlhMzJjNzBmNGFiMWEyYzNmIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiMzhhODgyY2JmMmVmODNkMmQyMThiMzM5YWFkNWFhNmQ1NGMzNTIxNWRlNDM0MGFmZjg1ZGI2ZjhmYWMxZmY2NyIsInZlcnppYSI6IjAuNDEuMTMiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjEzIn0K",
       "podpis_b64": "tlfzDjFbsnTcjRrHKYScO2MlH1TDDh3M9TogSN6upCQTXh2H7fn5463dH4QSDdLYHBCI/poAt13Fg73vvQNIBw=="
-    }
-  },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "7d264a491b89864ef54232e9a32c70f4ab1a2c3f",
-    "workflow_run": 46315266222,
-    "bytes": 22169060,
-    "sha256": "38a882cbf2ef83d2d218b339aad5aa6d54c35215de4340aff85db6f8fac1ff67",
-    "release": "v0.41.13"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.13",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "7d264a491b89864ef54232e9a32c70f4ab1a2c3f",
-  "previous_release": {
-    "version": "0.41.12",
-    "tag": "v0.41.12",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.12/enigma2-plugin-extensions-gsu_0.41.12_all.ipk",
-    "sha256": "0587d4f40f640a738b4dc178ffab34ff2d9dbc2ce49b1e2ceb86b8c97c414619",
-    "bytes": 22168230,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.12",
-    "notes": "Manage scheduled tasks in the System centre. Temperature readings now support additional receiver sensors, including the SF8008.",
-    "notes_i18n": {
-      "en": "Manage scheduled tasks in the System centre. Temperature readings now support additional receiver sensors, including the SF8008.",
-      "sk": "V systémovom centre môžeš spravovať plánované úlohy. GSU číta teplotu aj z ďalších snímačov vrátane prijímača SF8008.",
-      "cs": "V systémovém centru můžete spravovat naplánované úlohy. GSU čte teplotu i z dalších snímačů včetně přijímače SF8008.",
-      "de": "Im Systemzentrum können Sie geplante Aufgaben verwalten. Die Temperaturanzeige unterstützt weitere Sensoren, auch beim SF8008.",
-      "pl": "W centrum systemowym można zarządzać zaplanowanymi zadaniami. Odczyt temperatury obsługuje dodatkowe czujniki, także w odbiorniku SF8008.",
-      "hu": "A rendszerközpontban kezelhetők az ütemezett feladatok. A hőmérséklet kijelzése további érzékelőket is támogat, többek között az SF8008 készüléken.",
-      "ru": "В системном центре можно управлять запланированными задачами. Добавлена поддержка дополнительных датчиков температуры, в том числе на ресивере SF8008.",
-      "fr": "Gérez les tâches planifiées dans le centre système. La lecture de la température prend en charge de nouveaux capteurs, notamment sur le SF8008.",
-      "it": "Gestisci le attività pianificate dal centro di sistema. La lettura della temperatura supporta altri sensori, anche sul ricevitore SF8008.",
-      "es": "Gestiona las tareas programadas desde el centro del sistema. La lectura de temperatura admite más sensores, incluidos los del receptor SF8008.",
-      "al": "Menaxho detyrat e planifikuara në qendrën e sistemit. Leximi i temperaturës mbështet sensorë shtesë, përfshirë ata të marrësit SF8008.",
-      "el": "Διαχειριστείτε προγραμματισμένες εργασίες στο κέντρο συστήματος. Η ένδειξη θερμοκρασίας υποστηρίζει επιπλέον αισθητήρες, μεταξύ άλλων στον δέκτη SF8008.",
-      "et": "Ajastatud ülesandeid saab hallata süsteemikeskuses. Temperatuuri lugemine toetab täiendavaid andureid, sealhulgas vastuvõtjal SF8008.",
-      "fa": "کارهای زمان‌بندی‌شده را در مرکز سیستم مدیریت کنید. نمایش دما اکنون از حسگرهای بیشتری از جمله حسگرهای گیرندهٔ SF8008 پشتیبانی می‌کند.",
-      "lt": "Suplanuotas užduotis galite tvarkyti sistemos centre. Temperatūros rodmenis galima gauti iš daugiau jutiklių, įskaitant imtuvo SF8008 jutiklius.",
-      "nl": "Beheer geplande taken in het systeemcentrum. De temperatuurweergave ondersteunt meer sensoren, ook op de SF8008.",
-      "pt": "Gira as tarefas agendadas no centro do sistema. A leitura da temperatura suporta mais sensores, incluindo os do recetor SF8008.",
-      "ro": "Gestionează sarcinile programate în centrul de sistem. Citirea temperaturii acceptă senzori suplimentari, inclusiv pe receptorul SF8008.",
-      "tr": "Zamanlanmış görevleri sistem merkezinde yönetin. Sıcaklık göstergesi artık SF8008 alıcısındakiler dâhil daha fazla sensörü destekliyor.",
-      "uk": "Керуйте запланованими завданнями в системному центрі. Додано підтримку інших датчиків температури, зокрема на приймачі SF8008.",
-      "zh": "在系统中心管理计划任务。温度显示支持更多传感器，包括 SF8008 接收机的传感器。"
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJmMmY4MTk1MWZkYjA4MmYyYmZkYzU0OGI0MGQzZTQxZDIzYzViZDZiIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiMDU4N2Q0ZjQwZjY0MGE3MzhiNGRjMTc4ZmZhYjM0ZmYyZDlkYmMyY2U0OWIxZTJjZWI4NmI4Yzk3YzQxNDYxOSIsInZlcnppYSI6IjAuNDEuMTIiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjEyIn0K",
-      "podpis_b64": "sx4cxA+RHoI5pStAqWG2bcaJ/E7SdkbN5RW9++FOlfNZ71IrtEFzQ5uAw/3Dqh0K0d9/+frkoS8YPNOB5v8QAw=="
     }
   },
   "peer_production": {
