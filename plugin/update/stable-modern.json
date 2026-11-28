@@ -2,5 +2,40 @@
   "schema": 1,
   "product": "Glass System Utility Warder Evolution",
   "channel": "stable-modern",
-  "release": null
+  "release": {
+    "version": "0.41.10",
+    "tag": "v0.41.10",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.10/enigma2-plugin-extensions-gsu_0.41.10_all.ipk",
+    "sha256": "70534ff9eec6d20caf7938db0c5841ccfb17a6554d69301ae83019d3771866b0",
+    "bytes": 21668194,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.10",
+    "notes": "Fixed compatibility with MIPS32 receivers.",
+    "notes_i18n": {
+      "al": "U korrigjua përputhshmëria me marrësit MIPS32.",
+      "cs": "Opravena kompatibilita s přijímači MIPS32.",
+      "de": "Kompatibilität mit MIPS32-Receivern korrigiert.",
+      "el": "Διορθώθηκε η συμβατότητα με δέκτες MIPS32.",
+      "en": "Fixed compatibility with MIPS32 receivers.",
+      "es": "Se corrigió la compatibilidad con receptores MIPS32.",
+      "et": "Parandatud ühilduvus MIPS32 vastuvõtjatega.",
+      "fa": "سازگاری با گیرنده‌های MIPS32 اصلاح شد.",
+      "fr": "Compatibilité avec les récepteurs MIPS32 corrigée.",
+      "hu": "Javult az MIPS32 vevőkkel való kompatibilitás.",
+      "it": "Corretta la compatibilità con i ricevitori MIPS32.",
+      "lt": "Pataisytas suderinamumas su MIPS32 imtuvais.",
+      "nl": "Compatibiliteit met MIPS32-ontvangers hersteld.",
+      "pl": "Poprawiono zgodność z odbiornikami MIPS32.",
+      "pt": "Corrigida a compatibilidade com recetores MIPS32.",
+      "ro": "A fost corectată compatibilitatea cu receptoarele MIPS32.",
+      "ru": "Исправлена совместимость с приёмниками MIPS32.",
+      "sk": "Opravená kompatibilita s prijímačmi MIPS32.",
+      "tr": "MIPS32 alıcılarıyla uyumluluk düzeltildi.",
+      "uk": "Виправлено сумісність із приймачами MIPS32.",
+      "zh": "已修复与 MIPS32 接收机的兼容性。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJkOWM0MGVhOGExYmExMjRjM2NiMmE4MDQwYzAyZDA3ZjdiYTY4MmUzIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNzA1MzRmZjllZWM2ZDIwY2FmNzkzOGRiMGM1ODQxY2NmYjE3YTY1NTRkNjkzMDFhZTgzMDE5ZDM3NzE4NjZiMCIsInZlcnppYSI6IjAuNDEuMTAiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjEwIn0K",
+      "podpis_b64": "DZAZ0GLUBvgYaGNhcsbf9CjX0oE9Bmi/IJ8jiAu6f2Zs2ZPT7zAcEZt70YVKObODYB7N0n7LZ2kXxfci5HjuDg=="
+    }
+  }
 }
