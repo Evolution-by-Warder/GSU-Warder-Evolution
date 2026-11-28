@@ -2,11 +2,70 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-12-04",
+  "approved_on": "2026-12-07",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "a5d6405bea73a2d24ecfac797f3f376ac6951c48",
+  "source_commit": "7c23f7ac203b30a54b291ab3497348f39bc66d0a",
   "release": {
+    "version": "0.41.40",
+    "tag": "v0.41.40",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.40/enigma2-plugin-extensions-gsu_0.41.40_all.ipk",
+    "sha256": "22c58b59b77b122e5ac2b007e0161b2b2508023bbe7bf6ad6d3698be2add1772",
+    "bytes": 5877576,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.40",
+    "notes": "Direct measurement server selection and measurement history management.",
+    "notes_i18n": {
+      "sk": "Priamy výber meracieho servera a správa histórie meraní.",
+      "en": "Direct measurement server selection and measurement history management.",
+      "de": "Direkte Auswahl des Messservers und Verwaltung des Messverlaufs.",
+      "ru": "Прямой выбор сервера измерений и управление историей измерений.",
+      "al": "Zgjedhja e drejtpërdrejtë e serverit dhe menaxhimi i historikut të matjeve.",
+      "cs": "Přímý výběr měřicího serveru a správa historie měření.",
+      "el": "Άμεση επιλογή διακομιστή και διαχείριση ιστορικού μετρήσεων.",
+      "es": "Selección directa del servidor y gestión del historial de mediciones.",
+      "et": "Mõõteserveri otsevalik ja mõõtmisajaloo haldamine.",
+      "fa": "انتخاب مستقیم سرور و مدیریت تاریخچه اندازه‌گیری‌ها.",
+      "fr": "Sélection directe du serveur et gestion de l’historique des mesures.",
+      "hu": "A mérőszerver közvetlen kiválasztása és a mérési előzmények kezelése.",
+      "it": "Selezione diretta del server e gestione della cronologia delle misurazioni.",
+      "lt": "Tiesioginis serverio pasirinkimas ir matavimų istorijos tvarkymas.",
+      "nl": "Directe serverkeuze en beheer van de meetgeschiedenis.",
+      "pl": "Bezpośredni wybór serwera i zarządzanie historią pomiarów.",
+      "pt": "Seleção direta do servidor e gestão do histórico de medições.",
+      "ro": "Selectarea directă a serverului și gestionarea istoricului măsurătorilor.",
+      "tr": "Doğrudan sunucu seçimi ve ölçüm geçmişi yönetimi.",
+      "uk": "Прямий вибір сервера й керування історією вимірювань.",
+      "zh": "直接选择测速服务器并管理测速历史。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI3YzIzZjdhYzIwM2IzMGE1NGIyOTFhYjM0OTczNDhmMzliYzY2ZDBhIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiMjJjNThiNTliNzdiMTIyZTVhYzJiMDA3ZTAxNjFiMmIyNTA4MDIzYmJlN2JmNmFkNmQzNjk4YmUyYWRkMTc3MiIsInZlcnppYSI6IjAuNDEuNDAiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQwIn0K",
+      "podpis_b64": "OOCBH8EMFzSWRuGwezTdmTrJUKlQuSX33CEOQFBCrOfd1B9KOEJAhQuEy+rNdtiDgINPFm6NXuIsY62ShBHlDQ=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "7c23f7ac203b30a54b291ab3497348f39bc66d0a",
+    "workflow_run": 47806696187,
+    "bytes": 5877576,
+    "sha256": "22c58b59b77b122e5ac2b007e0161b2b2508023bbe7bf6ad6d3698be2add1772",
+    "release": "v0.41.40"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.40",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "7c23f7ac203b30a54b291ab3497348f39bc66d0a",
+  "previous_release": {
     "version": "0.41.21",
     "tag": "v0.41.21",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.21/enigma2-plugin-extensions-gsu_0.41.21_all.ipk",
@@ -42,65 +101,6 @@
       "podpis_b64": "FTiCvrdpk9TNxdvkxye0BH3ur5YJoyXkFEUXnSfHHk2s76T5sVOJJ4nqGlPuOslFMQqIiCj7DANeMSa6z/rBDw=="
     }
   },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "a5d6405bea73a2d24ecfac797f3f376ac6951c48",
-    "workflow_run": 47318806606,
-    "bytes": 4139710,
-    "sha256": "d6d6fe0bdb71bc18b162d4fbd05a7482e8c8b9857d7c38b3ca2b88d3d3b81c00",
-    "release": "v0.41.21"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.21",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "a5d6405bea73a2d24ecfac797f3f376ac6951c48",
-  "previous_release": {
-    "version": "0.41.18",
-    "tag": "v0.41.18",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.18/enigma2-plugin-extensions-gsu_0.41.18_all.ipk",
-    "sha256": "9e92f7f2083717cbb3678130a373ae3a7776a07ce12d7a7411c950a8a5f59278",
-    "bytes": 19014770,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.18",
-    "notes": "Version verified on physical receivers.",
-    "notes_i18n": {
-      "al": "Version i verifikuar në marrës fizikë.",
-      "cs": "Verze ověřená na fyzických přijímačích.",
-      "de": "Auf realen Receivern geprüfte Version.",
-      "el": "Έκδοση που δοκιμάστηκε σε πραγματικούς δέκτες.",
-      "en": "Version verified on physical receivers.",
-      "es": "Versión verificada en receptores físicos.",
-      "et": "Füüsilistel vastuvõtjatel kontrollitud versioon.",
-      "fa": "نسخهٔ آزمایش‌شده روی گیرنده‌های واقعی.",
-      "fr": "Version vérifiée sur des récepteurs physiques.",
-      "hu": "Valódi vevőkészülékeken ellenőrzött verzió.",
-      "it": "Versione verificata su ricevitori fisici.",
-      "lt": "Versija patikrinta fiziniuose imtuvuose.",
-      "nl": "Versie getest op fysieke ontvangers.",
-      "pl": "Wersja sprawdzona na fizycznych odbiornikach.",
-      "pt": "Versão verificada em recetores físicos.",
-      "ro": "Versiune verificată pe receptoare fizice.",
-      "ru": "Версия проверена на физических ресиверах.",
-      "sk": "Verzia overená na fyzických prijímačoch.",
-      "tr": "Fiziksel alıcılarda doğrulanmış sürüm.",
-      "uk": "Версію перевірено на фізичних приймачах.",
-      "zh": "此版本已在实体接收机上验证。"
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhNzhiOTJlMTE2MWY5Mjk1NGMxN2E2MzJhM2EyYjk4YWM4NDZiNzQzIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiOWU5MmY3ZjIwODM3MTdjYmIzNjc4MTMwYTM3M2FlM2E3Nzc2YTA3Y2UxMmQ3YTc0MTFjOTUwYThhNWY1OTI3OCIsInZlcnppYSI6IjAuNDEuMTgiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjE4In0K",
-      "podpis_b64": "c8CjaJaI6/kUHBH7aFwj4rBx6SflQbjZnA49CwyW78sy1VAMRiRcay/3yz9Xf2paknlaCT14e6W/OrE3oomnAA=="
-    }
-  },
   "peer_production": {
     "fullhdglass": "1.0.63",
     "gsu": "13.41-r4",
@@ -133,5 +133,5 @@
     ]
   },
   "peer_production_context": "Historical snapshot of the common stable publication on 2026-11-02.",
-  "source_repository": "Evolution-by-Warder/GSU-Warder-Evolution-Dev"
+  "source_repository": "Evolution-by-Warder/Trezor"
 }
