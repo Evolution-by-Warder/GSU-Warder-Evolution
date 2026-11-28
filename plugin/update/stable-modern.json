@@ -3,19 +3,19 @@
   "product": "Glass System Utility Warder Evolution",
   "channel": "stable-modern",
   "release": {
-    "version": "0.41.18",
-    "tag": "v0.41.18",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.18/enigma2-plugin-extensions-gsu_0.41.18_all.ipk",
-    "sha256": "9e92f7f2083717cbb3678130a373ae3a7776a07ce12d7a7411c950a8a5f59278",
-    "bytes": 19014770,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.18",
-    "notes": "Version verified on physical receivers.",
+    "version": "0.41.21",
+    "tag": "v0.41.21",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.21/enigma2-plugin-extensions-gsu_0.41.21_all.ipk",
+    "sha256": "d6d6fe0bdb71bc18b162d4fbd05a7482e8c8b9857d7c38b3ca2b88d3d3b81c00",
+    "bytes": 4139710,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.21",
+    "notes": "The updater waits for a busy OPKG lock and retries only a rejected attempt.",
     "notes_i18n": {
       "al": "Version i verifikuar në marrës fizikë.",
       "cs": "Verze ověřená na fyzických přijímačích.",
-      "de": "Auf realen Receivern geprüfte Version.",
+      "de": "Der Updater wartet auf eine belegte OPKG-Sperre und wiederholt nur abgewiesene Versuche.",
       "el": "Έκδοση που δοκιμάστηκε σε πραγματικούς δέκτες.",
-      "en": "Version verified on physical receivers.",
+      "en": "The updater waits for a busy OPKG lock and retries only a rejected attempt.",
       "es": "Versión verificada en receptores físicos.",
       "et": "Füüsilistel vastuvõtjatel kontrollitud versioon.",
       "fa": "نسخهٔ آزمایش‌شده روی گیرنده‌های واقعی.",
@@ -27,15 +27,15 @@
       "pl": "Wersja sprawdzona na fizycznych odbiornikach.",
       "pt": "Versão verificada em recetores físicos.",
       "ro": "Versiune verificată pe receptoare fizice.",
-      "ru": "Версия проверена на физических ресиверах.",
-      "sk": "Verzia overená na fyzických prijímačoch.",
+      "ru": "Обновление ожидает освобождения блокировки OPKG и повторяет только отклонённую попытку.",
+      "sk": "Aktualizátor pri obsadenom zámku OPKG počká a zopakuje iba odmietnutý pokus.",
       "tr": "Fiziksel alıcılarda doğrulanmış sürüm.",
       "uk": "Версію перевірено на фізичних приймачах.",
       "zh": "此版本已在实体接收机上验证。"
     },
     "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhNzhiOTJlMTE2MWY5Mjk1NGMxN2E2MzJhM2EyYjk4YWM4NDZiNzQzIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiOWU5MmY3ZjIwODM3MTdjYmIzNjc4MTMwYTM3M2FlM2E3Nzc2YTA3Y2UxMmQ3YTc0MTFjOTUwYThhNWY1OTI3OCIsInZlcnppYSI6IjAuNDEuMTgiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjE4In0K",
-      "podpis_b64": "c8CjaJaI6/kUHBH7aFwj4rBx6SflQbjZnA49CwyW78sy1VAMRiRcay/3yz9Xf2paknlaCT14e6W/OrE3oomnAA=="
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhNWQ2NDA1YmVhNzNhMmQyNGVjZmFjNzk3ZjNmMzc2YWM2OTUxYzQ4Iiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiZDZkNmZlMGJkYjcxYmMxOGIxNjJkNGZiZDA1YTc0ODJlOGM4Yjk4NTdkN2MzOGIzY2EyYjg4ZDNkM2I4MWMwMCIsInZlcnppYSI6IjAuNDEuMjEiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjIxIn0K",
+      "podpis_b64": "FTiCvrdpk9TNxdvkxye0BH3ur5YJoyXkFEUXnSfHHk2s76T5sVOJJ4nqGlPuOslFMQqIiCj7DANeMSa6z/rBDw=="
     }
   }
 }

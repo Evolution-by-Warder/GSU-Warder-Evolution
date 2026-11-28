@@ -2,11 +2,70 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-12-03",
+  "approved_on": "2026-12-04",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "a78b92e1161f92954c17a632a3a2b98ac846b743",
+  "source_commit": "a5d6405bea73a2d24ecfac797f3f376ac6951c48",
   "release": {
+    "version": "0.41.21",
+    "tag": "v0.41.21",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.21/enigma2-plugin-extensions-gsu_0.41.21_all.ipk",
+    "sha256": "d6d6fe0bdb71bc18b162d4fbd05a7482e8c8b9857d7c38b3ca2b88d3d3b81c00",
+    "bytes": 4139710,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.21",
+    "notes": "The updater waits for a busy OPKG lock and retries only a rejected attempt.",
+    "notes_i18n": {
+      "al": "Version i verifikuar në marrës fizikë.",
+      "cs": "Verze ověřená na fyzických přijímačích.",
+      "de": "Der Updater wartet auf eine belegte OPKG-Sperre und wiederholt nur abgewiesene Versuche.",
+      "el": "Έκδοση που δοκιμάστηκε σε πραγματικούς δέκτες.",
+      "en": "The updater waits for a busy OPKG lock and retries only a rejected attempt.",
+      "es": "Versión verificada en receptores físicos.",
+      "et": "Füüsilistel vastuvõtjatel kontrollitud versioon.",
+      "fa": "نسخهٔ آزمایش‌شده روی گیرنده‌های واقعی.",
+      "fr": "Version vérifiée sur des récepteurs physiques.",
+      "hu": "Valódi vevőkészülékeken ellenőrzött verzió.",
+      "it": "Versione verificata su ricevitori fisici.",
+      "lt": "Versija patikrinta fiziniuose imtuvuose.",
+      "nl": "Versie getest op fysieke ontvangers.",
+      "pl": "Wersja sprawdzona na fizycznych odbiornikach.",
+      "pt": "Versão verificada em recetores físicos.",
+      "ro": "Versiune verificată pe receptoare fizice.",
+      "ru": "Обновление ожидает освобождения блокировки OPKG и повторяет только отклонённую попытку.",
+      "sk": "Aktualizátor pri obsadenom zámku OPKG počká a zopakuje iba odmietnutý pokus.",
+      "tr": "Fiziksel alıcılarda doğrulanmış sürüm.",
+      "uk": "Версію перевірено на фізичних приймачах.",
+      "zh": "此版本已在实体接收机上验证。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhNWQ2NDA1YmVhNzNhMmQyNGVjZmFjNzk3ZjNmMzc2YWM2OTUxYzQ4Iiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiZDZkNmZlMGJkYjcxYmMxOGIxNjJkNGZiZDA1YTc0ODJlOGM4Yjk4NTdkN2MzOGIzY2EyYjg4ZDNkM2I4MWMwMCIsInZlcnppYSI6IjAuNDEuMjEiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjIxIn0K",
+      "podpis_b64": "FTiCvrdpk9TNxdvkxye0BH3ur5YJoyXkFEUXnSfHHk2s76T5sVOJJ4nqGlPuOslFMQqIiCj7DANeMSa6z/rBDw=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "a5d6405bea73a2d24ecfac797f3f376ac6951c48",
+    "workflow_run": 47318806606,
+    "bytes": 4139710,
+    "sha256": "d6d6fe0bdb71bc18b162d4fbd05a7482e8c8b9857d7c38b3ca2b88d3d3b81c00",
+    "release": "v0.41.21"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.21",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "a5d6405bea73a2d24ecfac797f3f376ac6951c48",
+  "previous_release": {
     "version": "0.41.18",
     "tag": "v0.41.18",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.18/enigma2-plugin-extensions-gsu_0.41.18_all.ipk",
@@ -40,65 +99,6 @@
     "warder_signature": {
       "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhNzhiOTJlMTE2MWY5Mjk1NGMxN2E2MzJhM2EyYjk4YWM4NDZiNzQzIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiOWU5MmY3ZjIwODM3MTdjYmIzNjc4MTMwYTM3M2FlM2E3Nzc2YTA3Y2UxMmQ3YTc0MTFjOTUwYThhNWY1OTI3OCIsInZlcnppYSI6IjAuNDEuMTgiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjE4In0K",
       "podpis_b64": "c8CjaJaI6/kUHBH7aFwj4rBx6SflQbjZnA49CwyW78sy1VAMRiRcay/3yz9Xf2paknlaCT14e6W/OrE3oomnAA=="
-    }
-  },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "a78b92e1161f92954c17a632a3a2b98ac846b743",
-    "workflow_run": 47129355779,
-    "bytes": 19014770,
-    "sha256": "9e92f7f2083717cbb3678130a373ae3a7776a07ce12d7a7411c950a8a5f59278",
-    "release": "v0.41.18"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.18",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "a78b92e1161f92954c17a632a3a2b98ac846b743",
-  "previous_release": {
-    "version": "0.41.14",
-    "tag": "v0.41.14",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.14/enigma2-plugin-extensions-gsu_0.41.14_all.ipk",
-    "sha256": "8934380f59277b3511202782ce5b6cc01e4ece31fc1f4376ecaaf9e259b050e9",
-    "bytes": 22239470,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.14",
-    "notes": "You can reinstall the plugin from the update menu and keep your settings.",
-    "notes_i18n": {
-      "al": "Tani mund ta riinstaloni shtojcën nga menuja e përditësimeve duke ruajtur cilësimet.",
-      "cs": "Plugin můžete znovu nainstalovat z nabídky aktualizací se zachováním nastavení.",
-      "de": "Das Plugin lässt sich über das Update-Menü erneut installieren. Die Einstellungen bleiben erhalten.",
-      "el": "Μπορείτε να επανεγκαταστήσετε το πρόσθετο από το μενού ενημερώσεων διατηρώντας τις ρυθμίσεις σας.",
-      "en": "You can reinstall the plugin from the update menu and keep your settings.",
-      "es": "Puedes reinstalar el complemento desde el menú de actualización y conservar tus ajustes.",
-      "et": "Lisamooduli saab värskendusmenüüst uuesti paigaldada, säilitades seaded.",
-      "fa": "می‌توانید افزونه را از منوی به‌روزرسانی دوباره نصب کنید و تنظیمات خود را حفظ کنید.",
-      "fr": "Vous pouvez réinstaller le plugin depuis le menu de mise à jour en conservant vos réglages.",
-      "hu": "A bővítmény a frissítési menüből a beállítások megtartásával újratelepíthető.",
-      "it": "Puoi reinstallare il plugin dal menu degli aggiornamenti mantenendo le impostazioni.",
-      "lt": "Papildinį galite iš naujo įdiegti per naujinimų meniu ir išsaugoti nuostatas.",
-      "nl": "Je kunt de plug-in opnieuw installeren via het updatemenu met behoud van je instellingen.",
-      "pl": "Wtyczkę można zainstalować ponownie z menu aktualizacji, zachowując ustawienia.",
-      "pt": "Pode reinstalar o plugin a partir do menu de atualização e manter as suas definições.",
-      "ro": "Poți reinstala extensia din meniul de actualizare păstrând setările.",
-      "ru": "Можно переустановить плагин из меню обновления с сохранением настроек.",
-      "sk": "Plugin môžeš preinštalovať z ponuky aktualizácií. Tvoje nastavenia zostanú zachované.",
-      "tr": "Eklentiyi güncelleme menüsünden ayarlarınızı koruyarak yeniden kurabilirsiniz.",
-      "uk": "Плагін можна перевстановити з меню оновлення зі збереженням налаштувань.",
-      "zh": "可以从更新菜单重新安装插件并保留设置。"
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJmYzc2OTg1MzA4YWYyMjBhNGU3NTY5YWFmNmIxYzZmMjdhMjUyOGFhIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiODkzNDM4MGY1OTI3N2IzNTExMjAyNzgyY2U1YjZjYzAxZTRlY2UzMWZjMWY0Mzc2ZWNhYWY5ZTI1OWIwNTBlOSIsInZlcnppYSI6IjAuNDEuMTQiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjE0In0K",
-      "podpis_b64": "MwJCYUOQaeioBfWniKWIWNgKZXWg4VFA5gsnl6i3I/PjpJ3HuLFtAOx6qKEYYOHFVmHWL6V7Zc92rChAuOkzDg=="
     }
   },
   "peer_production": {
