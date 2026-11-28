@@ -2,11 +2,70 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-11-30",
+  "approved_on": "2026-12-03",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "fc76985308af220a4e7569aaf6b1c6f27a2528aa",
+  "source_commit": "a78b92e1161f92954c17a632a3a2b98ac846b743",
   "release": {
+    "version": "0.41.18",
+    "tag": "v0.41.18",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.18/enigma2-plugin-extensions-gsu_0.41.18_all.ipk",
+    "sha256": "9e92f7f2083717cbb3678130a373ae3a7776a07ce12d7a7411c950a8a5f59278",
+    "bytes": 19014770,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.18",
+    "notes": "Version verified on physical receivers.",
+    "notes_i18n": {
+      "al": "Version i verifikuar në marrës fizikë.",
+      "cs": "Verze ověřená na fyzických přijímačích.",
+      "de": "Auf realen Receivern geprüfte Version.",
+      "el": "Έκδοση που δοκιμάστηκε σε πραγματικούς δέκτες.",
+      "en": "Version verified on physical receivers.",
+      "es": "Versión verificada en receptores físicos.",
+      "et": "Füüsilistel vastuvõtjatel kontrollitud versioon.",
+      "fa": "نسخهٔ آزمایش‌شده روی گیرنده‌های واقعی.",
+      "fr": "Version vérifiée sur des récepteurs physiques.",
+      "hu": "Valódi vevőkészülékeken ellenőrzött verzió.",
+      "it": "Versione verificata su ricevitori fisici.",
+      "lt": "Versija patikrinta fiziniuose imtuvuose.",
+      "nl": "Versie getest op fysieke ontvangers.",
+      "pl": "Wersja sprawdzona na fizycznych odbiornikach.",
+      "pt": "Versão verificada em recetores físicos.",
+      "ro": "Versiune verificată pe receptoare fizice.",
+      "ru": "Версия проверена на физических ресиверах.",
+      "sk": "Verzia overená na fyzických prijímačoch.",
+      "tr": "Fiziksel alıcılarda doğrulanmış sürüm.",
+      "uk": "Версію перевірено на фізичних приймачах.",
+      "zh": "此版本已在实体接收机上验证。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhNzhiOTJlMTE2MWY5Mjk1NGMxN2E2MzJhM2EyYjk4YWM4NDZiNzQzIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiOWU5MmY3ZjIwODM3MTdjYmIzNjc4MTMwYTM3M2FlM2E3Nzc2YTA3Y2UxMmQ3YTc0MTFjOTUwYThhNWY1OTI3OCIsInZlcnppYSI6IjAuNDEuMTgiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjE4In0K",
+      "podpis_b64": "c8CjaJaI6/kUHBH7aFwj4rBx6SflQbjZnA49CwyW78sy1VAMRiRcay/3yz9Xf2paknlaCT14e6W/OrE3oomnAA=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "a78b92e1161f92954c17a632a3a2b98ac846b743",
+    "workflow_run": 47129355779,
+    "bytes": 19014770,
+    "sha256": "9e92f7f2083717cbb3678130a373ae3a7776a07ce12d7a7411c950a8a5f59278",
+    "release": "v0.41.18"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.18",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "a78b92e1161f92954c17a632a3a2b98ac846b743",
+  "previous_release": {
     "version": "0.41.14",
     "tag": "v0.41.14",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.14/enigma2-plugin-extensions-gsu_0.41.14_all.ipk",
@@ -40,65 +99,6 @@
     "warder_signature": {
       "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJmYzc2OTg1MzA4YWYyMjBhNGU3NTY5YWFmNmIxYzZmMjdhMjUyOGFhIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiODkzNDM4MGY1OTI3N2IzNTExMjAyNzgyY2U1YjZjYzAxZTRlY2UzMWZjMWY0Mzc2ZWNhYWY5ZTI1OWIwNTBlOSIsInZlcnppYSI6IjAuNDEuMTQiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjE0In0K",
       "podpis_b64": "MwJCYUOQaeioBfWniKWIWNgKZXWg4VFA5gsnl6i3I/PjpJ3HuLFtAOx6qKEYYOHFVmHWL6V7Zc92rChAuOkzDg=="
-    }
-  },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "fc76985308af220a4e7569aaf6b1c6f27a2528aa",
-    "workflow_run": 46420612119,
-    "bytes": 22239470,
-    "sha256": "8934380f59277b3511202782ce5b6cc01e4ece31fc1f4376ecaaf9e259b050e9",
-    "release": "v0.41.14"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.14",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "fc76985308af220a4e7569aaf6b1c6f27a2528aa",
-  "previous_release": {
-    "version": "0.41.13",
-    "tag": "v0.41.13",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.13/enigma2-plugin-extensions-gsu_0.41.13_all.ipk",
-    "sha256": "38a882cbf2ef83d2d218b339aad5aa6d54c35215de4340aff85db6f8fac1ff67",
-    "bytes": 22169060,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.13",
-    "notes": "Fixed the CPU temperature reading in the system centre on the Octagon SF8008.",
-    "notes_i18n": {
-      "en": "Fixed the CPU temperature reading in the system centre on the Octagon SF8008.",
-      "sk": "Opravené čítanie teploty procesora v systémovom centre na prijímači Octagon SF8008.",
-      "cs": "Opraveno čtení teploty procesoru v systémovém centru na přijímači Octagon SF8008.",
-      "de": "Die Anzeige der CPU-Temperatur im Systemzentrum des Octagon SF8008 wurde korrigiert.",
-      "pl": "Poprawiono odczyt temperatury procesora w centrum systemowym odbiornika Octagon SF8008.",
-      "hu": "Javítva a processzor hőmérsékletének kijelzése az Octagon SF8008 rendszerközpontjában.",
-      "ru": "Исправлено отображение температуры процессора в системном центре ресивера Octagon SF8008.",
-      "fr": "Correction de la lecture de la température du processeur dans le centre système de l’Octagon SF8008.",
-      "it": "Corretta la lettura della temperatura della CPU nel centro di sistema del ricevitore Octagon SF8008.",
-      "es": "Se ha corregido la lectura de la temperatura de la CPU en el centro del sistema del Octagon SF8008.",
-      "al": "U korrigjua leximi i temperaturës së procesorit në qendrën e sistemit të marrësit Octagon SF8008.",
-      "el": "Διορθώθηκε η ένδειξη θερμοκρασίας του επεξεργαστή στο κέντρο συστήματος του Octagon SF8008.",
-      "et": "Parandatud protsessori temperatuuri näit vastuvõtja Octagon SF8008 süsteemikeskuses.",
-      "fa": "خواندن دمای پردازنده در مرکز سیستم گیرندهٔ Octagon SF8008 اصلاح شد.",
-      "lt": "Pataisytas procesoriaus temperatūros rodymas imtuvo „Octagon SF8008“ sistemos centre.",
-      "nl": "De weergave van de CPU-temperatuur in het systeemcentrum van de Octagon SF8008 is hersteld.",
-      "pt": "Foi corrigida a leitura da temperatura do processador no centro de sistema do recetor Octagon SF8008.",
-      "ro": "A fost corectată citirea temperaturii procesorului în centrul de sistem al receptorului Octagon SF8008.",
-      "tr": "Octagon SF8008 alıcısının sistem merkezindeki işlemci sıcaklığı okuması düzeltildi.",
-      "uk": "Виправлено відображення температури процесора в системному центрі приймача Octagon SF8008.",
-      "zh": "修复了 Octagon SF8008 系统中心的处理器温度读数。"
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI3ZDI2NGE0OTFiODk4NjRlZjU0MjMyZTlhMzJjNzBmNGFiMWEyYzNmIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiMzhhODgyY2JmMmVmODNkMmQyMThiMzM5YWFkNWFhNmQ1NGMzNTIxNWRlNDM0MGFmZjg1ZGI2ZjhmYWMxZmY2NyIsInZlcnppYSI6IjAuNDEuMTMiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjEzIn0K",
-      "podpis_b64": "tlfzDjFbsnTcjRrHKYScO2MlH1TDDh3M9TogSN6upCQTXh2H7fn5463dH4QSDdLYHBCI/poAt13Fg73vvQNIBw=="
     }
   },
   "peer_production": {
