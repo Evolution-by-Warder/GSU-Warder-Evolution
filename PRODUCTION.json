@@ -2,11 +2,72 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-11-26",
-  "approval": "Owner-approved stable GSU 0.41.5 release",
+  "approved_on": "2026-11-28",
+  "approval": "Owner-approved protected GSU restoration fixes",
   "source_branch": "main",
-  "source_commit": "30a420d5019446c1b33f48fe586addc5f9ead153",
+  "source_commit": "05d80d56704c3ba1ccc09f8132a5916fcfb4f1f0",
   "release": {
+    "version": "0.41.9",
+    "tag": "v0.41.9",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.9/enigma2-plugin-extensions-gsu_0.41.9_all.ipk",
+    "sha256": "718c24cf792b0c7ec82f658910638463a3ee1d7ed4f789424e1e38922f2005c7",
+    "bytes": 21994226,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.9",
+    "notes": "Restore no longer creates an extra backup. GSU remembers the selected disk.",
+    "notes_i18n": {
+      "al": "Rikthimi nuk krijon kopje shtesë. GSU mban mend diskun e zgjedhur.",
+      "cs": "Obnova nevytváří další zálohu. GSU si pamatuje vybraný disk.",
+      "de": "Beim Wiederherstellen entsteht keine zusätzliche Sicherung. GSU merkt sich das gewählte Laufwerk.",
+      "el": "Η επαναφορά δεν δημιουργεί πρόσθετο αντίγραφο. Το GSU θυμάται τον επιλεγμένο δίσκο.",
+      "en": "Restore no longer creates an extra backup. GSU remembers the selected disk.",
+      "es": "La restauración ya no crea otra copia. GSU recuerda el disco elegido.",
+      "et": "Taastamisel ei looda lisakoopiat. GSU jätab valitud ketta meelde.",
+      "fa": "بازیابی دیگر نسخهٔ پشتیبان اضافی نمی‌سازد. GSU دیسک انتخابی را به خاطر می‌سپارد.",
+      "fr": "La restauration ne crée plus de copie supplémentaire. GSU mémorise le disque choisi.",
+      "hu": "A visszaállítás nem készít újabb mentést. A GSU megjegyzi a kiválasztott lemezt.",
+      "it": "Il ripristino non crea altre copie. GSU ricorda il disco selezionato.",
+      "lt": "Atkuriant papildoma kopija nekuriama. GSU įsimena pasirinktą diską.",
+      "nl": "Herstellen maakt geen extra reservekopie. GSU onthoudt de gekozen schijf.",
+      "pl": "Przywracanie nie tworzy dodatkowej kopii. GSU zapamiętuje wybrany dysk.",
+      "pt": "O restauro já não cria uma cópia extra. O GSU memoriza o disco escolhido.",
+      "ro": "Restaurarea nu mai creează o copie suplimentară. GSU reține discul ales.",
+      "ru": "Восстановление не создаёт лишнюю копию. GSU запоминает выбранный диск.",
+      "sk": "Obnova už nevytvára ďalšiu zálohu. GSU si pamätá vybraný disk.",
+      "tr": "Geri yükleme ek yedek oluşturmaz. GSU seçilen diski hatırlar.",
+      "uk": "Відновлення не створює додаткової копії. GSU запам’ятовує вибраний диск.",
+      "zh": "恢复时不再创建额外备份。GSU 会记住所选磁盘。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiIwNWQ4MGQ1NjcwNGMzYmExY2NjMDlmODEzMmE1OTE2ZmNmYjRmMWYwIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNzE4YzI0Y2Y3OTJiMGM3ZWM4MmY2NTg5MTA2Mzg0NjNhM2VlMWQ3ZWQ0Zjc4OTQyNGUxZTM4OTIyZjIwMDVjNyIsInZlcnppYSI6IjAuNDEuOSIsInZlcnppYV9iYWxpa2EiOiIxOjAuNDEuOSJ9Cg==",
+      "podpis_b64": "gp1eE/XEMZI/+HmrVNjXC9pvNSAnGJiAp9O3p3ipTmeNQTcbgjkDmWkLs9lakwgn8iLSodU6ff+Y8xPjgxhrDw=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "05d80d56704c3ba1ccc09f8132a5916fcfb4f1f0",
+    "workflow_run": 46142207862,
+    "release": "v0.41.9",
+    "bytes": 21994226,
+    "sha256": "718c24cf792b0c7ec82f658910638463a3ee1d7ed4f789424e1e38922f2005c7",
+    "physical_tested_base": "0.41.8",
+    "receiver": "GigaBlue Quad 4K Pro"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.9",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "05d80d56704c3ba1ccc09f8132a5916fcfb4f1f0",
+  "previous_release": {
     "version": "0.41.5",
     "tag": "v0.41.5",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.5/enigma2-plugin-extensions-gsu_0.41.5_all.ipk",
@@ -38,94 +99,23 @@
     },
     "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.5"
   },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "30a420d5019446c1b33f48fe586addc5f9ead153",
-    "workflow_run": 45786453936,
-    "release": "v0.41.5",
-    "public_bytes": 3873060,
-    "public_sha256": "115bc57d4c842049d72864a0e2deaf0eceb35f0bb7d53f515cc5533e9abc48fc",
-    "public_sidecar_verified": true,
-    "installed_regular_file_bytes": 6500779,
-    "packaged_install": {
-      "version": "0.41.5",
-      "package": "enigma2-plugin-extensions-gsu-warder-evolution",
-      "bytes": 3873060,
-      "sha256": "115bc57d4c842049d72864a0e2deaf0eceb35f0bb7d53f515cc5533e9abc48fc",
-      "shipped_postinst_verifier_exit": 0,
-      "installed_version_parser_passed": true,
-      "updater_empty_feed_passed": true,
-      "minimal_python_without_dataclasses_passed": true
-    },
-    "migration": {
-      "allocated_installed_package_file_bytes": {
-        "13.40-r93": 7073792,
-        "13.41-r4": 7073792,
-        "13.41-r5": 7073792
-      }
-    },
-    "physical_receiver_tested": false
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.5",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.5"
-  },
-  "package_source_commit": "30a420d5019446c1b33f48fe586addc5f9ead153",
-  "previous_release": {
-    "version": "13.41-r6",
-    "tag": "v13.41-r6",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v13.41-r6/enigma2-plugin-extensions-gsu_13.41-r6_all.ipk",
-    "sha256": "a8e79609147666b27f18460b3340e099bb013664478a787746bcf56bb28052e2",
-    "bytes": 3813348,
-    "notes": "Prechodová verzia pripravuje aktualizátor na nové číslovanie 0.41.x. Nastavenia zostávajú zachované. Po aktualizácii reštartujte GUI.",
-    "notes_i18n": {
-      "sk": "Prechodová verzia pripravuje aktualizátor na nové číslovanie 0.41.x. Nastavenia zostávajú zachované. Po aktualizácii reštartujte GUI.",
-      "en": "This transition release prepares the updater for the new 0.41.x numbering. Existing settings are preserved. Restart the GUI after updating.",
-      "cs": "Přechodová verze připravuje aktualizátor na nové číslování 0.41.x. Nastavení zůstávají zachována. Po aktualizaci restartujte GUI.",
-      "de": "Diese Übergangsversion bereitet den Updater auf die neue Nummerierung 0.41.x vor. Einstellungen bleiben erhalten. Nach dem Update die GUI neu starten.",
-      "pl": "Wersja przejściowa przygotowuje aktualizator do nowej numeracji 0.41.x. Ustawienia zostają zachowane. Po aktualizacji uruchom ponownie GUI.",
-      "hu": "Ez az átmeneti kiadás előkészíti a frissítőt az új 0.41.x verziószámozásra. A beállítások megmaradnak. Frissítés után indítsd újra a GUI-t.",
-      "ru": "Переходная версия подготавливает модуль обновления к новой нумерации 0.41.x. Настройки сохраняются. После обновления перезапустите GUI.",
-      "fr": "Cette version de transition prépare le module de mise à jour à la nouvelle numérotation 0.41.x. Les réglages sont conservés. Redémarrez l’interface après la mise à jour.",
-      "it": "Questa versione di transizione prepara il modulo di aggiornamento alla nuova numerazione 0.41.x. Le impostazioni sono conservate. Riavviare la GUI dopo l’aggiornamento.",
-      "es": "Esta versión de transición prepara el actualizador para la nueva numeración 0.41.x. Se conservan los ajustes. Reinicie la interfaz tras actualizar.",
-      "al": "Ky version kalimtar përgatit përditësuesin për numërtimin e ri 0.41.x. Cilësimet ruhen. Rinisni ndërfaqen grafike pas përditësimit.",
-      "el": "Αυτή η μεταβατική έκδοση προετοιμάζει τον μηχανισμό ενημέρωσης για τη νέα αρίθμηση 0.41.x. Οι ρυθμίσεις διατηρούνται. Επανεκκινήστε το GUI μετά την ενημέρωση.",
-      "et": "See üleminekuversioon valmistab uuendaja ette uueks 0.41.x versiooninumbriks. Seaded säilivad. Taaskäivita GUI pärast uuendamist.",
-      "fa": "این نسخهٔ انتقالی به‌روزرسان را برای شماره‌گذاری جدید 0.41.x آماده می‌کند. تنظیمات حفظ می‌شوند. پس از به‌روزرسانی رابط گرافیکی را دوباره راه‌اندازی کنید.",
-      "lt": "Ši pereinamoji versija paruošia naujinimo modulį naujai 0.41.x numeracijai. Nustatymai išsaugomi. Po naujinimo paleiskite GUI iš naujo.",
-      "nl": "Deze overgangsversie bereidt de updater voor op de nieuwe nummering 0.41.x. Instellingen blijven behouden. Start de GUI na de update opnieuw.",
-      "pt": "Esta versão de transição prepara o atualizador para a nova numeração 0.41.x. As definições são preservadas. Reinicie a interface após a atualização.",
-      "ro": "Această versiune de tranziție pregătește modulul de actualizare pentru noua numerotare 0.41.x. Setările sunt păstrate. Reporniți interfața după actualizare.",
-      "tr": "Bu geçiş sürümü güncelleyiciyi yeni 0.41.x numaralandırmasına hazırlar. Ayarlar korunur. Güncellemeden sonra arayüzü yeniden başlatın.",
-      "uk": "Ця перехідна версія готує модуль оновлення до нової нумерації 0.41.x. Налаштування збережено. Після оновлення перезапустіть GUI.",
-      "zh": "此过渡版本为更新程序使用新的 0.41.x 版本编号做好准备。保留现有设置。更新后请重启图形界面。"
-    },
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v13.41-r6"
-  },
   "peer_production": {
     "fullhdglass": "1.0.63",
     "gsu": "13.41-r4",
     "piconhub": "0.1.40"
   },
   "documentation_checkpoint": {
-    "status": "website-deployed-and-publicly-verified",
-    "date": "2026-11-26",
-    "web_pull_request": "https://github.com/Evolution-by-Warder/YouTube-Warder-Evolution/pull/44",
-    "web_commit": "ae4cfd43707860e843edc98f22e2dbfc1b028e93",
-    "pages_run": "https://github.com/Evolution-by-Warder/YouTube-Warder-Evolution/actions/runs/45788135168",
-    "verification": "reports/gsu-0.41.5/closeout.json",
-    "public_links_and_languages_verified_by": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/actions/runs/45788582576"
+    "previous_verified_release": {
+      "status": "website-deployed-and-publicly-verified",
+      "date": "2026-11-26",
+      "web_pull_request": "https://github.com/Evolution-by-Warder/YouTube-Warder-Evolution/pull/44",
+      "web_commit": "ae4cfd43707860e843edc98f22e2dbfc1b028e93",
+      "pages_run": "https://github.com/Evolution-by-Warder/YouTube-Warder-Evolution/actions/runs/45788135168",
+      "verification": "reports/gsu-0.41.5/closeout.json",
+      "public_links_and_languages_verified_by": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/actions/runs/45788582576"
+    },
+    "release": "v0.41.9",
+    "website": "https://warder-evolution.eu/gsu.html"
   },
   "feed_roles": {
     "stable_modern": "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
@@ -140,5 +130,6 @@
       "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/restoration/update/candidate.json"
     ]
   },
-  "peer_production_context": "Historical snapshot of the common stable publication on 2026-11-02."
+  "peer_production_context": "Historical snapshot of the common stable publication on 2026-11-02.",
+  "source_repository": "Evolution-by-Warder/GSU-Warder-Evolution-Dev"
 }
