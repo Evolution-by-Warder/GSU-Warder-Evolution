@@ -2,40 +2,5 @@
   "schema": 1,
   "product": "Glass System Utility Warder Evolution",
   "channel": "stable-modern",
-  "release": {
-    "version": "0.41.9",
-    "tag": "v0.41.9",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.9/enigma2-plugin-extensions-gsu_0.41.9_all.ipk",
-    "sha256": "718c24cf792b0c7ec82f658910638463a3ee1d7ed4f789424e1e38922f2005c7",
-    "bytes": 21994226,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.9",
-    "notes": "Restore no longer creates an extra backup. GSU remembers the selected disk.",
-    "notes_i18n": {
-      "al": "Rikthimi nuk krijon kopje shtesë. GSU mban mend diskun e zgjedhur.",
-      "cs": "Obnova nevytváří další zálohu. GSU si pamatuje vybraný disk.",
-      "de": "Beim Wiederherstellen entsteht keine zusätzliche Sicherung. GSU merkt sich das gewählte Laufwerk.",
-      "el": "Η επαναφορά δεν δημιουργεί πρόσθετο αντίγραφο. Το GSU θυμάται τον επιλεγμένο δίσκο.",
-      "en": "Restore no longer creates an extra backup. GSU remembers the selected disk.",
-      "es": "La restauración ya no crea otra copia. GSU recuerda el disco elegido.",
-      "et": "Taastamisel ei looda lisakoopiat. GSU jätab valitud ketta meelde.",
-      "fa": "بازیابی دیگر نسخهٔ پشتیبان اضافی نمی‌سازد. GSU دیسک انتخابی را به خاطر می‌سپارد.",
-      "fr": "La restauration ne crée plus de copie supplémentaire. GSU mémorise le disque choisi.",
-      "hu": "A visszaállítás nem készít újabb mentést. A GSU megjegyzi a kiválasztott lemezt.",
-      "it": "Il ripristino non crea altre copie. GSU ricorda il disco selezionato.",
-      "lt": "Atkuriant papildoma kopija nekuriama. GSU įsimena pasirinktą diską.",
-      "nl": "Herstellen maakt geen extra reservekopie. GSU onthoudt de gekozen schijf.",
-      "pl": "Przywracanie nie tworzy dodatkowej kopii. GSU zapamiętuje wybrany dysk.",
-      "pt": "O restauro já não cria uma cópia extra. O GSU memoriza o disco escolhido.",
-      "ro": "Restaurarea nu mai creează o copie suplimentară. GSU reține discul ales.",
-      "ru": "Восстановление не создаёт лишнюю копию. GSU запоминает выбранный диск.",
-      "sk": "Obnova už nevytvára ďalšiu zálohu. GSU si pamätá vybraný disk.",
-      "tr": "Geri yükleme ek yedek oluşturmaz. GSU seçilen diski hatırlar.",
-      "uk": "Відновлення не створює додаткової копії. GSU запам’ятовує вибраний диск.",
-      "zh": "恢复时不再创建额外备份。GSU 会记住所选磁盘。"
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiIwNWQ4MGQ1NjcwNGMzYmExY2NjMDlmODEzMmE1OTE2ZmNmYjRmMWYwIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNzE4YzI0Y2Y3OTJiMGM3ZWM4MmY2NTg5MTA2Mzg0NjNhM2VlMWQ3ZWQ0Zjc4OTQyNGUxZTM4OTIyZjIwMDVjNyIsInZlcnppYSI6IjAuNDEuOSIsInZlcnppYV9iYWxpa2EiOiIxOjAuNDEuOSJ9Cg==",
-      "podpis_b64": "gp1eE/XEMZI/+HmrVNjXC9pvNSAnGJiAp9O3p3ipTmeNQTcbgjkDmWkLs9lakwgn8iLSodU6ff+Y8xPjgxhrDw=="
-    }
-  }
+  "release": null
 }
