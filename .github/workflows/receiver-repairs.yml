@@ -3,6 +3,12 @@ on:
   push:
     branches: [fix/receiver-repairs-20261031]
     paths: [plugin/**, docs/**, reports/**, .github/workflows/receiver-repairs.yml]
+  workflow_dispatch:
+    inputs:
+      warder_software_approval:
+        description: Owner approval of exact base, head and installed software SHA-256
+        required: false
+        type: string
 permissions:
   contents: write
 jobs:
@@ -13,11 +19,24 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
       - run: python -m unittest discover -s plugin/tests -q
+      - name: Verify the owner-approved installed software scope
+        if: github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != ''
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          policy="$RUNNER_TEMP/warder-ipk-policy"
+          mkdir -p "$policy"
+          git show "$GITHUB_SHA:plugin/tools/warder_ipk_policy.py" > "$policy/warder_ipk_policy.py"
+          python3 "$policy/warder_ipk_policy.py" --product GSU
+          printf 'PYTHONPATH=%s\n' "$policy${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
       - name: Prepare and verify new immutable IPK
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: |
           set -euo pipefail
           python plugin/tools/prepare_receiver_repair.py
@@ -27,10 +46,12 @@ jobs:
           cmp /tmp/first.ipk plugin/build/enigma2-plugin-extensions-gsu_13.40-r95_all.ipk
           python plugin/tools/verify_receiver_repair.py
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         with:
           name: GSU-13.40-r95
           path: plugin/build/*
       - name: Publish repair package without changing update feeds
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

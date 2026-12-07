@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths: ['plugin/update/release-request']
   workflow_dispatch:
+    inputs:
+      warder_software_approval:
+        description: Owner approval of exact base, head and installed software SHA-256
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -19,7 +24,7 @@ jobs:
   package:
     uses: ./.github/workflows/diagnostics-reproducibility.yml
   publish:
-    if: github.repository == 'Evolution-by-Warder/GSU-Warder-Evolution' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' && github.repository == 'Evolution-by-Warder/GSU-Warder-Evolution' && github.ref == 'refs/heads/main'
     needs: [package, openatv, openpli, architectures]
     runs-on: ubuntu-24.04
     timeout-minutes: 20

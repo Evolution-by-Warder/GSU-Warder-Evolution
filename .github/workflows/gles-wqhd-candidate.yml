@@ -3,6 +3,12 @@ on:
   push:
     branches: [fix/generated-list-rows-20261102]
     paths: [plugin/**, compatibility/**, .github/workflows/gles-wqhd-candidate.yml, .github/workflows/verify-openatv-compatibility.yml]
+  workflow_dispatch:
+    inputs:
+      warder_software_approval:
+        description: Owner approval of exact base, head and installed software SHA-256
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -21,26 +27,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           sparse-checkout: |
             plugin
             compatibility
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+      - name: Verify the owner-approved installed software scope
+        if: github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != ''
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          policy="$RUNNER_TEMP/warder-ipk-policy"
+          mkdir -p "$policy"
+          git show "$GITHUB_SHA:plugin/tools/warder_ipk_policy.py" > "$policy/warder_ipk_policy.py"
+          python3 "$policy/warder_ipk_policy.py" --product GSU
+          printf 'PYTHONPATH=%s\n' "$policy${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
       - name: Stage isolated candidate and verify repeatable package bytes
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: |
           python compatibility/prepare-gles-wqhd-candidate.py
           python plugin/tools/build_ipk.py --output /tmp/candidate-a
           python plugin/tools/build_ipk.py --output /tmp/candidate-b
           cmp /tmp/candidate-a/enigma2-plugin-extensions-gsu_13.41-r1_all.ipk /tmp/candidate-b/enigma2-plugin-extensions-gsu_13.41-r1_all.ipk
       - name: Execute the shipped postinst verifier and installed-version parser
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: python compatibility/verify-packaged-install.py /tmp/candidate-a/enigma2-plugin-extensions-gsu_13.41-r1_all.ipk --product gsu --version 13.41-r1 --report /tmp/candidate-a/install-verification.json
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         with:
           name: GSU-13.41-r1
           path: /tmp/candidate-a/*
           retention-days: 30
       - name: Publish immutable isolated prerelease without changing production feeds
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

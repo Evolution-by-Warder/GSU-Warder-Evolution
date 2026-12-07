@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -20,6 +21,20 @@ spec=importlib.util.spec_from_file_location('gsu_r92_updater',Path(__file__).par
 old=importlib.util.module_from_spec(spec);sys.modules[spec.name]=old;spec.loader.exec_module(old)
 
 
+class PackageIdentityPlanTests(unittest.TestCase):
+    def test_identity_and_updater_paths_without_materializing_an_ipk(self):
+        for bridge, identity in ((True, build_ipk.LEGACY_PACKAGE), (False, build_ipk.PACKAGE)):
+            with self.subTest(bridge=bridge):
+                plan=build_ipk.package_plan(bridge)
+                controls={name:data for name,data,_ in plan['controls']}
+                self.assertIn(('Package: '+identity+'\n').encode(),controls['control'])
+                self.assertTrue(plan['name'].endswith('_'+plan['version']+'_all.ipk'))
+                self.assertIn(build_ipk.PLUGIN+'/version',{name for name,_,_ in plan['entries']})
+                self.assertIn(build_ipk.PLUGIN+'/plugin_update.py',{name for name,_,_ in plan['entries']})
+
+
+@unittest.skipUnless(os.environ.get('WARDER_RUN_APPROVED_PACKAGE_TESTS') == 'true',
+                     'real package tests are only for an owner-approved software build')
 class PackageIdentityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

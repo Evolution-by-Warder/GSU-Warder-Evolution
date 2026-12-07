@@ -34,7 +34,8 @@ def archive(entries):
     return compressed.getvalue()
 
 
-def build(destination, bridge=False):
+def package_plan(bridge=False):
+    """Describe runtime and installer members without composing an IPK."""
     runtime=BASE/'src/GlassSysUtil'
     version='13.40-r93' if bridge else (runtime/'version').read_text().strip()
     updater=runpy.run_path(str(runtime/'plugin_update.py'))
@@ -157,14 +158,25 @@ case "${1:-}" in
 esac
 exit 0
 """
-    sections=[('debian-binary',b'2.0\n'),('control.tar.gz',archive([('control',control,0o644),('preinst',preinst,0o755),('postinst',postinst,0o755),('prerm',prerm,0o755),('postrm',postrm,0o755)])),('data.tar.gz',archive(entries))]
+    filename_prefix=LEGACY_PACKAGE if bridge else 'enigma2-plugin-extensions-gsu'
+    name=filename_prefix+'_'+version+'_all.ipk'
+    controls=[('control',control,0o644),('preinst',preinst,0o755),('postinst',postinst,0o755),
+              ('prerm',prerm,0o755),('postrm',postrm,0o755)]
+    return dict(name=name, version=version, controls=controls, entries=entries)
+
+
+def build(destination, bridge=False):
+    from warder_ipk_policy import require_approval
+    require_approval(BASE.parent, 'GSU')
+    plan=package_plan(bridge)
+    sections=[('debian-binary',b'2.0\n'),('control.tar.gz',archive(plan['controls'])),
+              ('data.tar.gz',archive(plan['entries']))]
     result=bytearray(b'!<arch>\n')
     for name,data in sections:
         result.extend(('%-16s%-12s%-6s%-6s%-8s%-10s`\n'%(name+'/',0,0,0,'100644',len(data))).encode());result.extend(data)
         if len(data)%2:result.extend(b'\n')
     destination=pathlib.Path(destination);destination.mkdir(parents=True,exist_ok=True)
-    filename_prefix=LEGACY_PACKAGE if bridge else 'enigma2-plugin-extensions-gsu'
-    path=destination/(filename_prefix+'_'+version+'_all.ipk');path.write_bytes(result)
+    path=destination/plan['name'];path.write_bytes(result)
     digest=hashlib.sha256(result).hexdigest();path.with_suffix('.ipk.sha256').write_text(digest+'  '+path.name+'\n')
     print(path);print(len(result),'bytes SHA256',digest)
     return path
