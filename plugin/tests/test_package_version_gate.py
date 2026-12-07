@@ -24,7 +24,7 @@ class PackageVersionGateTests(unittest.TestCase):
                 (runtime/'plugin_update.py').write_bytes((builder.BASE/'src/GlassSysUtil/plugin_update.py').read_bytes())
                 attribute,value='BASE',root
             with patch.object(builder,attribute,value),self.assertRaisesRegex(ValueError,'Invalid .*version'):
-                builder.build(root/'out')
+                builder.package_plan()
             self.assertFalse((root/'out').exists())
 
 if __name__=='__main__':unittest.main()

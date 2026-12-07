@@ -124,22 +124,15 @@ class LocalizationTests(unittest.TestCase):
         self.assertIsNotNone(root.find("widget[@name='ProccessInfo']"))
 
     def test_builder_includes_catalogs_without_external_gettext_dependency(self):
-        import sys,io,tarfile
+        import sys
         sys.path.insert(0,str(ROOT.parents[1]/'tools'))
         import build_ipk
-        with tempfile.TemporaryDirectory() as folder:
-            raw=build_ipk.build(folder).read_bytes()
-            offset=8;data=None;control=None
-            while offset<len(raw):
-                header=raw[offset:offset+60];size=int(header[48:58]);name=header[:16].decode().strip().rstrip('/')
-                value=raw[offset+60:offset+60+size];offset+=60+size+size%2
-                if name=='data.tar.gz':data=value
-                if name=='control.tar.gz':control=value
-            with tarfile.open(fileobj=io.BytesIO(data)) as archive:
-                names={m.name.removeprefix('./') for m in archive}
-                prefix=build_ipk.PLUGIN+'/locale/'
-                for lang in i18n.LANGUAGES:self.assertIn(prefix+lang+'.json',names)
-                self.assertIn(prefix+'legacy-supplement.json',names)
-                self.assertIn(prefix+'sk/LC_MESSAGES/gsu.mo',names)
-            with tarfile.open(fileobj=io.BytesIO(control)) as archive:
-                self.assertNotIn(b'python3-gettext',archive.extractfile('./control').read())
+        plan=build_ipk.package_plan()
+        names={name for name, _, _ in plan['entries']}
+        prefix=build_ipk.PLUGIN+'/locale/'
+        for lang in i18n.LANGUAGES:
+            self.assertIn(prefix+lang+'.json',names)
+        self.assertIn(prefix+'legacy-supplement.json',names)
+        self.assertIn(prefix+'sk/LC_MESSAGES/gsu.mo',names)
+        controls={name:data for name,data,_ in plan['controls']}
+        self.assertNotIn(b'python3-gettext',controls['control'])

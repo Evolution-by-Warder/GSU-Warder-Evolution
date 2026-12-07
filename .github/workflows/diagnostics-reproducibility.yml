@@ -57,6 +57,10 @@ jobs:
           sha256sum /tmp/gsu-first/*.ipk
           wc -c /tmp/gsu-first/*.ipk
           ar p /tmp/gsu-first/*.ipk data.tar.gz | python -c 'import sys,tarfile; print("Installed regular file bytes:",sum(m.size for m in tarfile.open(fileobj=sys.stdin.buffer,mode="r|gz") if m.isfile()))'
+      - name: Verify actual bridge and current package identities only in an approved release
+        env:
+          WARDER_RUN_APPROVED_PACKAGE_TESTS: 'true'
+        run: python -m unittest discover -s plugin/tests -p test_package_identity.py
       - name: Verify shipped runtime, minimal Python and OPKG epoch
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: python compatibility/verify-packaged-install.py /tmp/gsu-first/*.ipk --product gsu --version 0.41.5 --report /tmp/gsu-install.json

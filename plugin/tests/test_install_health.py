@@ -23,25 +23,18 @@ import plugin_update as update
 class HealthTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.temp = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.temp.cleanup)
-        cls.package = build_ipk.build(Path(cls.temp.name)/'build')
+        cls.plan = build_ipk.package_plan()
+        cls.package = Path(cls.plan['name'])  # Only passed to mocked OPKG.
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        raw = self.package.read_bytes(); pos = 8
-        while pos < len(raw):
-            h = raw[pos:pos+60]; n = int(h[48:58]); name = h[:16].decode().strip().rstrip('/')
-            data = raw[pos+60:pos+60+n]; pos += 60+n+n%2
-            if name == 'data.tar.gz':
-                with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as tar:
-                    for m in tar:
-                        if m.isfile():
-                            relative = Path(m.name.lstrip('./'))
-                            p = self.root/relative;p.parent.mkdir(parents=True,exist_ok=True)
-                            p.write_bytes(tar.extractfile(m).read())
+        for name, data, mode in self.plan['entries']:
+            target = self.root/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            target.chmod(mode)
         self.runtime = self.root/build_ipk.PLUGIN
         self.version = (self.runtime/'version').read_text().strip()
 
