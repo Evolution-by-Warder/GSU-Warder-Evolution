@@ -1,29 +1,55 @@
-# GSU Warder Evolution
+# Glass System Utility – Warder Evolution
 
-## Stabilné vydanie 0.41.5
+## Aktuálne stabilné vydanie
 
-Sedem diagnostických centier so živými grafmi systému a signálu, analýzou úložiska a lokálnou správou pre fórum. Funkcie príjmu závisia od tunera a image. Po aktualizácii reštartujte GUI. [Poznámky](docs/CURRENT-RELEASE.md) · [IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.5/enigma2-plugin-extensions-gsu_0.41.5_all.ipk).
+**0.41.40** · [GitHub vydanie](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.40) · [Stiahnuť IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.40/enigma2-plugin-extensions-gsu_0.41.40_all.ipk).
 
-Plugin pre Enigma2: informácie o prijímači a kanáli, ECM a OSCam, správa CAM, swap a diagnostika v spoločnom vzhľade Warder Evolution.
+## Čo plugin dokáže
 
-**r92 prináša tichú prevádzku: bez automatických gsu.log, autostart a bitrate logov; df/dmesg sa spracúva v pamäti. Zachováva schválené rozhranie a funkcie r90.**
+Glass System Utility (GSU) je súprava diagnostických a servisných nástrojov pre Enigma2. Pomôže ti zistiť, či výpadky alebo pomalá odozva súvisia so signálom, sieťou, úložiskom alebo stavom prijímača.
 
-**Stabilné vydanie: 0.41.5. Zaradenie GSU do rozšírení a názov gsu-warder-evolution požadoval vlastník 30. októbra 2026.** Fyzická skúška na GigaBlue Quad 4K Pro sa týkala predchádzajúcej generácie. Vydanie je verejné **Latest**, bez označenia prerelease.
+- **Signál, tunery a ladenie** | Pri výpadkoch obrazu si môžeš pozrieť priebeh SNR, AGC, BER a zámku signálu. Na samostatných obrazovkách nájdeš údaje o transpondéri, tuneroch a službe. Hodnoty v dB alebo meranie dátového toku závisia od podpory na prijímači.
+- **Sieť a Warder Speed Test** | Skontroluješ IP adresu, DNS, bránu alebo odozvu pripojenia. Warder Speed Test meria sťahovanie, odosielanie, ping a jitter priamo na prijímači. Merací server môžeš nechať vybrať automaticky alebo ho zvoliť ručne a k výsledkom sa môžeš vrátiť v histórii.
+- **Stav systému a servis** | Sleduješ využitie procesora, pamäte, flash, diskov a dostupné údaje o teplote. Pri nedostatku miesta zistíš, čo zaberajú picony, skiny, EPG či logy. V servisných nástrojoch môžeš pozrieť logy, stav podporovaných služieb CAM/ECM alebo si prečítať diagnostický report pred uložením.
 
-[Stiahnuť aktuálne vydanie](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/latest) · [Používanie](docs/POUZIVANIE.md) · [Zmeny](CHANGELOG.md) · [Overenie a údržba](plugin/TESTOVANIE.md)
+<details>
+<summary>English</summary>
 
-## Čo plugin ponúka
+Glass System Utility (GSU) is a set of diagnostic and service tools for Enigma2. It helps you work out whether interruptions or slow response might be related to signal, network, storage or receiver resources.
 
-- Informácie o systéme a kanáli vrátane signálu, dátového toku a piconov.
-- OSCam informácie v dvoch paneloch, prehľad serverov, klientov a čítačiek podľa dostupných služieb.
-- ECM v pravom paneli alebo malom samostatnom okne cez dlhé modré: názov stanice, picon stanice a kódovania.
-- Správu CAM s natívnym štartom, zastavením a prepínaním; voliteľný štart a kontrolu behu na pozadí.
-- Nastavenia OSD ECM, správu swapu a diagnostické nástroje.
-- Automatickú kontrolu novej verzie pri otvorení aj ručnú kontrolu. Po úspešnej aktualizácii sa GUI reštartuje o tri sekundy.
+- **Signal, tuners and tuning** | When the picture breaks up, check the history of SNR, AGC, BER and signal lock. Separate screens show transponder, tuner and service data. Readings in dB and bitrate measurement depend on receiver support.
+- **Network and Warder Speed Test** | Check the IP address, DNS, gateway or connection response time. Warder Speed Test measures download, upload, ping and jitter on the receiver. Let it choose a test server automatically or select one yourself, and revisit results in the history.
+- **System health and service tools** | Monitor CPU, memory, flash, disks and available temperature readings. If space is tight, see what is used by picons, skins, EPG data and logs. Service tools let you inspect logs, check supported CAM/ECM services or review a diagnostic report before saving it.
+
+</details>
+
+<details>
+<summary>Deutsch</summary>
+
+Glass System Utility (GSU) bündelt Diagnose- und Servicewerkzeuge für Enigma2. Damit kannst du prüfen, ob Unterbrechungen oder langsame Reaktionen mit Signal, Netzwerk, Speicher oder dem Receiver zusammenhängen.
+
+- **Signal, Tuner und Suchlauf** | Bei Bildaussetzern siehst du den Verlauf von SNR, AGC, BER und Signallock. Eigene Ansichten zeigen Transponder-, Tuner- und Dienstdaten. Werte in dB und Bitratenmessung hängen von der Unterstützung des Receivers ab.
+- **Netzwerk und Warder Speed Test** | Prüfe IP-Adresse, DNS, Gateway oder Reaktionszeit der Verbindung. Warder Speed Test misst Download, Upload, Ping und Jitter direkt auf dem Receiver. Wähle den Testserver automatisch oder manuell und rufe frühere Ergebnisse im Verlauf ab.
+- **Systemzustand und Service** | Behalte CPU, Arbeitsspeicher, Flash, Laufwerke und verfügbare Temperaturwerte im Blick. Bei Platzmangel siehst du, wie viel Picons, Skins, EPG und Protokolle belegen. Im Servicebereich kannst du Protokolle und unterstützte CAM/ECM-Dienste prüfen oder einen Diagnosebericht vor dem Speichern lesen.
+
+</details>
+
+<details>
+<summary>Русский</summary>
+
+Glass System Utility (GSU) — набор диагностических и сервисных инструментов Enigma2. Он помогает проверить, связаны ли сбои или медленный отклик с сигналом, сетью, накопителем или ресурсами ресивера.
+
+- **Сигнал, тюнеры и поиск каналов** | При сбоях изображения можно посмотреть историю SNR, AGC, BER и захвата сигнала. Отдельные экраны показывают данные транспондера, тюнера и сервиса. Значения в дБ и измерение битрейта зависят от поддержки ресивера.
+- **Сеть и Warder Speed Test** | Проверь IP-адрес, DNS, шлюз или время отклика соединения. Warder Speed Test измеряет загрузку, отдачу, пинг и джиттер на ресивере. Тестовый сервер выбирается автоматически или вручную, а результаты доступны в истории.
+- **Состояние системы и обслуживание** | Следи за процессором, памятью, флеш-памятью, дисками и доступными показаниями температуры. Если места мало, проверь объём пиконов, скинов, данных EPG и журналов. Сервисные инструменты позволяют просмотреть журналы, проверить поддерживаемые службы CAM/ECM и прочитать диагностический отчёт перед сохранением.
+
+</details>
+
+[Produktová stránka, galéria a návody](https://warder-evolution.eu/gsu.html)
 
 ## Inštalácia a aktualizácia
 
-Pri novej inštalácii stiahnite `enigma2-plugin-extensions-gsu_0.41.5_all.ipk` a použite správcu lokálnych balíkov. Pri existujúcej GSU použite vstavaný aktualizátor a prechod r93 → reštart GUI → 13.41-r6 → reštart GUI → 0.41.5. Existujúce inštalácie použijú aktualizátor priamo v GSU. Inštalačná identita a adresár `Plugins/Extensions/GlassSysUtil` sa nemenia, aby zostali zachované nastavenia a existujúce vstupy do pluginu.
+Pri novej inštalácii použite [aktuálny IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.40/enigma2-plugin-extensions-gsu_0.41.40_all.ipk) a správcu lokálnych balíkov. Pri existujúcej inštalácii použite zabudovaný aktualizátor GSU. Pri starých verziách sa riaďte [migračným postupom](docs/PACKAGE-GROUP-MIGRATION.md). Inštalačný adresár `Plugins/Extensions/GlassSysUtil` zostáva zachovaný.
 
 Aktualizátor overuje veľkosť, SHA256 a obsah balíka pred inštaláciou. Automatická aj ručná ponuka používa preložené potvrdenie **Nie / Áno**. Bez novej verzie alebo pri chybe zostáva **Naspäť**.
 
@@ -50,4 +76,4 @@ Projekt vychádza z Glass System Utility 13.20. Pôvodné autorstvo a potrebné 
 
 ## Zaradenie v správcovi pluginov — 30. október 2026
 
-**Balíčky s rozšíreniami → gsu-warder-evolution**. Inštalačný súbor: `enigma2-plugin-extensions-gsu_0.41.5_all.ipk`. Staršie verzie cez vstavaný aktualizátor najskôr nainštalujú kompatibilný r93; po reštarte GUI nasleduje 13.41-r6. [Prechod, zachovanie nastavení a overenie](docs/PACKAGE-GROUP-MIGRATION.md). [Kontrola všetkých troch skupín](docs/PLUGIN-PACKAGE-GROUPS.json).
+**Historické zaradenie v správcovi balíkov → Balíčky s rozšíreniami → gsu-warder-evolution**. Vtedajší inštalačný súbor: `enigma2-plugin-extensions-gsu_0.41.5_all.ipk`. Staršie verzie cez vstavaný aktualizátor najskôr nainštalujú kompatibilný r93; po reštarte GUI nasleduje 13.41-r6. [Prechod, zachovanie nastavení a overenie](docs/PACKAGE-GROUP-MIGRATION.md). [Kontrola všetkých troch skupín](docs/PLUGIN-PACKAGE-GROUPS.json).
