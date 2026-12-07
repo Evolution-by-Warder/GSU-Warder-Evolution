@@ -4,6 +4,11 @@ on:
     branches: [main, original-python314]
     paths: ['plugin/**', 'restoration/update/**', '.github/workflows/original-python314.yml']
   workflow_dispatch:
+    inputs:
+      warder_software_approval:
+        description: Owner approval of exact base, head and installed software SHA-256
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -14,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14.7'
@@ -22,7 +29,18 @@ jobs:
           python --version
           python -m compileall -q plugin/src
           python -m unittest discover -s plugin/tests -v
+      - name: Verify the owner-approved installed software scope
+        if: github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != ''
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          policy="$RUNNER_TEMP/warder-ipk-policy"
+          mkdir -p "$policy"
+          git show "$GITHUB_SHA:plugin/tools/warder_ipk_policy.py" > "$policy/warder_ipk_policy.py"
+          python3 "$policy/warder_ipk_policy.py" --product GSU
+          printf 'PYTHONPATH=%s\n' "$policy${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
       - name: Build receiver candidate twice and compare
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: |
           python plugin/tools/build_ipk.py --output plugin/dist
           VERSION=$(cat plugin/src/GlassSysUtil/version)
@@ -31,6 +49,7 @@ jobs:
           python plugin/tools/build_ipk.py --output plugin/dist
           cmp /tmp/first.ipk "$PACKAGE"
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         with:
           name: GSU-Warder-Evolution-IPK
           path: plugin/dist/*

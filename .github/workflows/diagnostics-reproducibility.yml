@@ -8,15 +8,23 @@ on:
       - 'compatibility/publish-modern.py'
       - '.github/workflows/gsu-modern-stable.yml'
       - '.github/workflows/diagnostics-reproducibility.yml'
+  workflow_dispatch:
+    inputs:
+      warder_software_approval:
+        description: Owner approval of exact base, head and installed software SHA-256
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   reproduce:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -29,7 +37,18 @@ jobs:
           name: gsu-build-inputs-${{ github.event.pull_request.head.sha || github.sha }}
           path: /tmp/gsu-build-inputs.tar.gz
           retention-days: 7
+      - name: Verify the owner-approved installed software scope
+        if: github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != ''
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          policy="$RUNNER_TEMP/warder-ipk-policy"
+          mkdir -p "$policy"
+          git show "$GITHUB_SHA:plugin/tools/warder_ipk_policy.py" > "$policy/warder_ipk_policy.py"
+          python3 "$policy/warder_ipk_policy.py" --product GSU
+          printf 'PYTHONPATH=%s\n' "$policy${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
       - name: Compare two packages and measure installed file bytes
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: |
           set -eu
           python plugin/tools/build_ipk.py --output /tmp/gsu-first
@@ -39,14 +58,17 @@ jobs:
           wc -c /tmp/gsu-first/*.ipk
           ar p /tmp/gsu-first/*.ipk data.tar.gz | python -c 'import sys,tarfile; print("Installed regular file bytes:",sum(m.size for m in tarfile.open(fileobj=sys.stdin.buffer,mode="r|gz") if m.isfile()))'
       - name: Verify shipped runtime, minimal Python and OPKG epoch
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: python compatibility/verify-packaged-install.py /tmp/gsu-first/*.ipk --product gsu --version 0.41.5 --report /tmp/gsu-install.json
       - uses: actions/checkout@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         with:
           repository: shr-project/opkg
           ref: eed3359acfff5cb90cd8e91949df32f089db50be
           path: upstream/opkg
           persist-credentials: false
       - name: Build the pinned offline OPKG
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         working-directory: upstream/opkg
         run: |
           set -eu
@@ -55,6 +77,7 @@ jobs:
           ./configure --disable-curl --disable-gpg --disable-openssl --disable-ssl-curl --disable-sha256 CFLAGS='-include sys/sysmacros.h -fcommon'
           make -j2
       - name: Exercise public historical packages and exact r6 updater
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -65,12 +88,14 @@ jobs:
           done
           python compatibility/verify-modern-migration.py upstream/opkg/src/opkg-cl /tmp/gsu-history /tmp/gsu-first/*.ipk /tmp/gsu-first/migration.json
       - name: Check the publication manifest against the migrated bytes
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: |
           set -euo pipefail
           cp /tmp/gsu-install.json /tmp/gsu-first/install.json
           ar p /tmp/gsu-first/*.ipk data.tar.gz | python -c 'import sys,tarfile;print(sum(m.size for m in tarfile.open(fileobj=sys.stdin.buffer,mode="r|gz") if m.isfile()))' > /tmp/gsu-first/installed-bytes
           python compatibility/publish-modern.py /tmp/gsu-first
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         with:
           name: verified-gsu-${{ github.event.pull_request.head.sha || github.sha }}
           path: /tmp/gsu-first/

@@ -35,6 +35,8 @@ def archive(entries):
 
 
 def build(destination, bridge=False):
+    from warder_ipk_policy import require_approval
+    require_approval(BASE.parent, 'GSU')
     runtime=BASE/'src/GlassSysUtil'
     version='13.40-r93' if bridge else (runtime/'version').read_text().strip()
     updater=runpy.run_path(str(runtime/'plugin_update.py'))

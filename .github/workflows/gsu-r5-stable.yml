@@ -2,6 +2,11 @@ name: GSU 13.41-r6 verified stable release
 on:
   # Frozen transition release. Manual recovery still verifies its immutable source and bytes.
   workflow_dispatch:
+    inputs:
+      warder_software_approval:
+        description: Owner approval of exact base, head and installed software SHA-256
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -23,7 +28,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+      - name: Verify the owner-approved installed software scope
+        if: github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != ''
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          policy="$RUNNER_TEMP/warder-ipk-policy"
+          mkdir -p "$policy"
+          git show "$GITHUB_SHA:plugin/tools/warder_ipk_policy.py" > "$policy/warder_ipk_policy.py"
+          python3 "$policy/warder_ipk_policy.py" --product GSU
+          printf 'PYTHONPATH=%s\n' "$policy${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
       - name: Build and verify exact stable IPK
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         run: |
           set -euo pipefail
           test "$(cat plugin/src/GlassSysUtil/version)" = 13.41-r6
@@ -36,6 +52,7 @@ jobs:
           python compatibility/verify-packaged-install.py plugin/dist/enigma2-plugin-extensions-gsu_13.41-r6_all.ipk --product gsu --version 13.41-r6 --report reports/gsu-13.41-r6/install.json
           python compatibility/publish-gsu-r6.py --check-only
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' }}
         with:
           name: gsu-r6-verified
           path: |
@@ -43,7 +60,7 @@ jobs:
             plugin/dist/*.sha256
             reports/gsu-13.41-r6/install.json
   publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.sender.id == 44697180 && github.event.inputs.warder_software_approval != '' && (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') }}
     needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 20
