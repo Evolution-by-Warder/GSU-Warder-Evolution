@@ -2,11 +2,70 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-12-11",
+  "approved_on": "2026-12-12",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "52bff876613bd5f936dad863a55eb9126d37874d",
+  "source_commit": "743686b0ee64047f41c31541d32f8de89962c1a0",
   "release": {
+    "version": "0.41.44",
+    "tag": "v0.41.44",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.44/enigma2-plugin-extensions-gsu_0.41.44_all.ipk",
+    "sha256": "f44b963bb8462cf06ecf8f89e24af15835178b5261bd5b600f0c9d2c5179a135",
+    "bytes": 5833208,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.44",
+    "notes": "Improved installation and updates. User settings are preserved during updates.",
+    "notes_i18n": {
+      "sk": "Zlepšená inštalácia a aktualizácia. Používateľské nastavenia sa pri aktualizácii zachovajú.",
+      "en": "Improved installation and updates. User settings are preserved during updates.",
+      "de": "Verbesserte Installation und Aktualisierung. Benutzereinstellungen bleiben bei Updates erhalten.",
+      "ru": "Улучшены установка и обновление. Пользовательские настройки сохраняются при обновлении.",
+      "al": "Improved installation and updates. User settings are preserved during updates.",
+      "cs": "Improved installation and updates. User settings are preserved during updates.",
+      "el": "Improved installation and updates. User settings are preserved during updates.",
+      "es": "Improved installation and updates. User settings are preserved during updates.",
+      "et": "Improved installation and updates. User settings are preserved during updates.",
+      "fa": "Improved installation and updates. User settings are preserved during updates.",
+      "fr": "Improved installation and updates. User settings are preserved during updates.",
+      "hu": "Improved installation and updates. User settings are preserved during updates.",
+      "it": "Improved installation and updates. User settings are preserved during updates.",
+      "lt": "Improved installation and updates. User settings are preserved during updates.",
+      "nl": "Improved installation and updates. User settings are preserved during updates.",
+      "pl": "Improved installation and updates. User settings are preserved during updates.",
+      "pt": "Improved installation and updates. User settings are preserved during updates.",
+      "ro": "Improved installation and updates. User settings are preserved during updates.",
+      "tr": "Improved installation and updates. User settings are preserved during updates.",
+      "uk": "Improved installation and updates. User settings are preserved during updates.",
+      "zh": "Improved installation and updates. User settings are preserved during updates."
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI3NDM2ODZiMGVlNjQwNDdmNDFjMzE1NDFkMzJmOGRlODk5NjJjMWEwIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiZjQ0Yjk2M2JiODQ2MmNmMDZlY2Y4Zjg5ZTI0YWYxNTgzNTE3OGI1MjYxYmQ1YjYwMGYwYzlkMmM1MTc5YTEzNSIsInZlcnppYSI6IjAuNDEuNDQiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQ0In0K",
+      "podpis_b64": "K941kpkKg+BjwZDEbVsSgrCX7eWFjPrpMvXiaS/lr79x4b0s8b1y7kNfYxVzPbWnfvcMyxOGPEvexDYvmbImBw=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "743686b0ee64047f41c31541d32f8de89962c1a0",
+    "workflow_run": 48964466558,
+    "bytes": 5833208,
+    "sha256": "f44b963bb8462cf06ecf8f89e24af15835178b5261bd5b600f0c9d2c5179a135",
+    "release": "v0.41.44"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.44",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "743686b0ee64047f41c31541d32f8de89962c1a0",
+  "previous_release": {
     "version": "0.41.43",
     "tag": "v0.41.43",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.43/enigma2-plugin-extensions-gsu_0.41.43_all.ipk",
@@ -40,65 +99,6 @@
     "warder_signature": {
       "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI1MmJmZjg3NjYxM2JkNWY5MzZkYWQ4NjNhNTVlYjkxMjZkMzc4NzRkIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNDE0Njg1YjJkOGM5ZDRmMTYyYWRiOTE4ZGI5MzhjOGI4NzljYjI0NzVkMDJiMTZiZTA3NzBkM2QzOTg1YWFkNSIsInZlcnppYSI6IjAuNDEuNDMiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQzIn0K",
       "podpis_b64": "kXyZib8BBqvnzDoeNryXe5+ArFyJFhzIEcng7UfKnLJzY3wp2u+yRskodaIvTIiZ8MYKtda28WPK1yEAzZvvCA=="
-    }
-  },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "52bff876613bd5f936dad863a55eb9126d37874d",
-    "workflow_run": 48851679510,
-    "bytes": 5912170,
-    "sha256": "414685b2d8c9d4f162adb918db938c8b879cb2475d02b16be0770d3d3985aad5",
-    "release": "v0.41.43"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.43",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "52bff876613bd5f936dad863a55eb9126d37874d",
-  "previous_release": {
-    "version": "0.41.41",
-    "tag": "v0.41.41",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.41/enigma2-plugin-extensions-gsu_0.41.41_all.ipk",
-    "sha256": "5a11f98dbcb1e0671bd5fb727cbd711b6c611bbf70a42e78df7701cf318c438f",
-    "bytes": 5890116,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.41",
-    "notes": "Recording and timeshift locations, measurement comparison, and repair of a damaged installation from the menu.",
-    "notes_i18n": {
-      "sk": "Prehľad cieľov nahrávania a timeshiftu, porovnanie meraní a oprava poškodenej inštalácie z menu.",
-      "en": "Recording and timeshift locations, measurement comparison, and repair of a damaged installation from the menu.",
-      "de": "Aufnahme- und Timeshift-Ziele, Messvergleich und Reparatur einer beschädigten Installation im Menü.",
-      "ru": "Пути записи и таймшифта, сравнение измерений и восстановление повреждённой установки из меню.",
-      "al": "Vendndodhjet e regjistrimit dhe të timeshift, krahasimi i matjeve dhe riparimi i instalimit të dëmtuar nga menyja.",
-      "cs": "Přehled cílů nahrávání a timeshiftu, porovnání měření a oprava poškozené instalace z nabídky.",
-      "el": "Θέσεις εγγραφής και timeshift, σύγκριση μετρήσεων και επισκευή κατεστραμμένης εγκατάστασης από το μενού.",
-      "es": "Ubicaciones de grabación y timeshift, comparación de mediciones y reparación desde el menú.",
-      "et": "Salvestuse ja ajanihke asukohad, mõõtmiste võrdlus ning rikutud paigalduse parandamine menüüst.",
-      "fa": "مسیر ضبط و توقف زنده، مقایسه اندازه‌گیری‌ها و تعمیر نصب آسیب‌دیده از منو.",
-      "fr": "Destinations d’enregistrement et de timeshift, comparaison des mesures et réparation de l’installation depuis le menu.",
-      "hu": "A felvételek és a timeshift célhelyei, mérések összehasonlítása és hibás telepítés javítása a menüből.",
-      "it": "Percorsi di registrazione e timeshift, confronto delle misurazioni e riparazione dell’installazione dal menu.",
-      "lt": "Įrašų ir laiko poslinkio vietos, matavimų palyginimas ir pažeisto diegimo taisymas meniu.",
-      "nl": "Opname- en timeshiftlocaties, meetresultaten vergelijken en een beschadigde installatie herstellen vanuit het menu.",
-      "pl": "Lokalizacje nagrań i timeshiftu, porównanie pomiarów oraz naprawa uszkodzonej instalacji z menu.",
-      "pt": "Locais de gravação e timeshift, comparação de medições e reparação da instalação no menu.",
-      "ro": "Locațiile pentru înregistrare și timeshift, compararea măsurătorilor și repararea instalării din meniu.",
-      "tr": "Kayıt ve zaman kaydırma konumları, ölçüm karşılaştırması ve hasarlı kurulumun menüden onarılması.",
-      "uk": "Розташування записів і таймшифту, порівняння вимірювань і відновлення пошкодженої інсталяції з меню.",
-      "zh": "查看录制和时移位置、比较测速结果，并通过菜单修复损坏的安装。"
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJiYjE4NjdmOWExOTQzOGEyOWIwYjNkOWQzOGNiOTJjZjcyMWZkOTlkIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNWExMWY5OGRiY2IxZTA2NzFiZDVmYjcyN2NiZDcxMWI2YzYxMWJiZjcwYTQyZTc4ZGY3NzAxY2YzMThjNDM4ZiIsInZlcnppYSI6IjAuNDEuNDEiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQxIn0K",
-      "podpis_b64": "XiumdOd2szSbU2RPeNKWrbdF13OYi/b56TIy2Dtv8DkA74waS/2MUhiPwyNkmWAoZogTrSUHrnwhgmxE0iVCBQ=="
     }
   },
   "peer_production": {
