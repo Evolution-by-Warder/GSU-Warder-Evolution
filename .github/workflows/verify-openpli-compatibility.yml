@@ -43,6 +43,7 @@ jobs:
         with:
           name: gsu-OpenPLi-${{ matrix.upstream_ref }}
           path: /tmp/openpli-*.json
+          retention-days: 7
   regression:
     runs-on: ubuntu-22.04
     strategy:
