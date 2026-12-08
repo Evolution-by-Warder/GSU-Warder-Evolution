@@ -2,11 +2,70 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-12-12",
+  "approved_on": "2026-12-13",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "743686b0ee64047f41c31541d32f8de89962c1a0",
+  "source_commit": "f416e8552711aac957e350ce1d3f668f9149fe29",
   "release": {
+    "version": "0.41.45",
+    "tag": "v0.41.45",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.45/enigma2-plugin-extensions-gsu_0.41.45_all.ipk",
+    "sha256": "e3901ba73a2d3ad2d75c6c7636068590ff00004fdad0679dfb73cd001f1481c8",
+    "bytes": 5833338,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.45",
+    "notes": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+    "notes_i18n": {
+      "sk": "Zlepšená kompatibilita s OpenBH. GSU sa načíta a zobrazí v zozname pluginov.",
+      "en": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "de": "Bessere OpenBH-Kompatibilität. GSU wird geladen und in der Plugin-Liste angezeigt.",
+      "ru": "Улучшена совместимость с OpenBH. GSU загружается и отображается в списке плагинов.",
+      "al": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "cs": "Lepší kompatibilita s OpenBH. GSU se načte a zobrazí v seznamu pluginů.",
+      "el": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "es": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "et": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "fa": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "fr": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "hu": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "it": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "lt": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "nl": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "pl": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "pt": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "ro": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "tr": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "uk": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
+      "zh": "Improved OpenBH compatibility. GSU loads and appears in the plugin list."
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJmNDE2ZTg1NTI3MTFhYWM5NTdlMzUwY2UxZDNmNjY4ZjkxNDlmZTI5Iiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiZTM5MDFiYTczYTJkM2FkMmQ3NWM2Yzc2MzYwNjg1OTBmZjAwMDA0ZmRhZDA2NzlkZmI3M2NkMDAxZjE0ODFjOCIsInZlcnppYSI6IjAuNDEuNDUiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQ1In0K",
+      "podpis_b64": "wmZgw3G79+308CQ/u2ifg9o20oE6RmzFiZE4v9R1si307xsRgQQzrJCR5uUjsMDAMbLOrswSLhNmKaiRtoHAAQ=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "f416e8552711aac957e350ce1d3f668f9149fe29",
+    "workflow_run": 49083643987,
+    "bytes": 5833338,
+    "sha256": "e3901ba73a2d3ad2d75c6c7636068590ff00004fdad0679dfb73cd001f1481c8",
+    "release": "v0.41.45"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.45",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "f416e8552711aac957e350ce1d3f668f9149fe29",
+  "previous_release": {
     "version": "0.41.44",
     "tag": "v0.41.44",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.44/enigma2-plugin-extensions-gsu_0.41.44_all.ipk",
@@ -40,65 +99,6 @@
     "warder_signature": {
       "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI3NDM2ODZiMGVlNjQwNDdmNDFjMzE1NDFkMzJmOGRlODk5NjJjMWEwIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiZjQ0Yjk2M2JiODQ2MmNmMDZlY2Y4Zjg5ZTI0YWYxNTgzNTE3OGI1MjYxYmQ1YjYwMGYwYzlkMmM1MTc5YTEzNSIsInZlcnppYSI6IjAuNDEuNDQiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQ0In0K",
       "podpis_b64": "K941kpkKg+BjwZDEbVsSgrCX7eWFjPrpMvXiaS/lr79x4b0s8b1y7kNfYxVzPbWnfvcMyxOGPEvexDYvmbImBw=="
-    }
-  },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "743686b0ee64047f41c31541d32f8de89962c1a0",
-    "workflow_run": 48964466558,
-    "bytes": 5833208,
-    "sha256": "f44b963bb8462cf06ecf8f89e24af15835178b5261bd5b600f0c9d2c5179a135",
-    "release": "v0.41.44"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.44",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "743686b0ee64047f41c31541d32f8de89962c1a0",
-  "previous_release": {
-    "version": "0.41.43",
-    "tag": "v0.41.43",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.43/enigma2-plugin-extensions-gsu_0.41.43_all.ipk",
-    "sha256": "414685b2d8c9d4f162adb918db938c8b879cb2475d02b16be0770d3d3985aad5",
-    "bytes": 5912170,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.43",
-    "notes": "Installer code optimization, fixes, and update reliability improvements.",
-    "notes_i18n": {
-      "sk": "Optimalizácia inštalačného kódu, opravy a vylepšenia spoľahlivosti aktualizácií.",
-      "en": "Installer code optimization, fixes, and update reliability improvements.",
-      "de": "Optimierung des Installationscodes, Fehlerkorrekturen und zuverlässigere Updates.",
-      "ru": "Оптимизация кода установки, исправления и повышение надёжности обновлений.",
-      "al": "Installer code optimization, fixes, and update reliability improvements.",
-      "cs": "Installer code optimization, fixes, and update reliability improvements.",
-      "el": "Installer code optimization, fixes, and update reliability improvements.",
-      "es": "Installer code optimization, fixes, and update reliability improvements.",
-      "et": "Installer code optimization, fixes, and update reliability improvements.",
-      "fa": "Installer code optimization, fixes, and update reliability improvements.",
-      "fr": "Installer code optimization, fixes, and update reliability improvements.",
-      "hu": "Installer code optimization, fixes, and update reliability improvements.",
-      "it": "Installer code optimization, fixes, and update reliability improvements.",
-      "lt": "Installer code optimization, fixes, and update reliability improvements.",
-      "nl": "Installer code optimization, fixes, and update reliability improvements.",
-      "pl": "Installer code optimization, fixes, and update reliability improvements.",
-      "pt": "Installer code optimization, fixes, and update reliability improvements.",
-      "ro": "Installer code optimization, fixes, and update reliability improvements.",
-      "tr": "Installer code optimization, fixes, and update reliability improvements.",
-      "uk": "Installer code optimization, fixes, and update reliability improvements.",
-      "zh": "Installer code optimization, fixes, and update reliability improvements."
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI1MmJmZjg3NjYxM2JkNWY5MzZkYWQ4NjNhNTVlYjkxMjZkMzc4NzRkIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNDE0Njg1YjJkOGM5ZDRmMTYyYWRiOTE4ZGI5MzhjOGI4NzljYjI0NzVkMDJiMTZiZTA3NzBkM2QzOTg1YWFkNSIsInZlcnppYSI6IjAuNDEuNDMiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQzIn0K",
-      "podpis_b64": "kXyZib8BBqvnzDoeNryXe5+ArFyJFhzIEcng7UfKnLJzY3wp2u+yRskodaIvTIiZ8MYKtda28WPK1yEAzZvvCA=="
     }
   },
   "peer_production": {
