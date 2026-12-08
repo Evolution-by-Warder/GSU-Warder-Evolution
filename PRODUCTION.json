@@ -2,11 +2,70 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-12-07",
+  "approved_on": "2026-12-11",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "7c23f7ac203b30a54b291ab3497348f39bc66d0a",
+  "source_commit": "bb1867f9a19438a29b0b3d9d38cb92cf721fd99d",
   "release": {
+    "version": "0.41.41",
+    "tag": "v0.41.41",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.41/enigma2-plugin-extensions-gsu_0.41.41_all.ipk",
+    "sha256": "5a11f98dbcb1e0671bd5fb727cbd711b6c611bbf70a42e78df7701cf318c438f",
+    "bytes": 5890116,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.41",
+    "notes": "Recording and timeshift locations, measurement comparison, and repair of a damaged installation from the menu.",
+    "notes_i18n": {
+      "sk": "Prehľad cieľov nahrávania a timeshiftu, porovnanie meraní a oprava poškodenej inštalácie z menu.",
+      "en": "Recording and timeshift locations, measurement comparison, and repair of a damaged installation from the menu.",
+      "de": "Aufnahme- und Timeshift-Ziele, Messvergleich und Reparatur einer beschädigten Installation im Menü.",
+      "ru": "Пути записи и таймшифта, сравнение измерений и восстановление повреждённой установки из меню.",
+      "al": "Vendndodhjet e regjistrimit dhe të timeshift, krahasimi i matjeve dhe riparimi i instalimit të dëmtuar nga menyja.",
+      "cs": "Přehled cílů nahrávání a timeshiftu, porovnání měření a oprava poškozené instalace z nabídky.",
+      "el": "Θέσεις εγγραφής και timeshift, σύγκριση μετρήσεων και επισκευή κατεστραμμένης εγκατάστασης από το μενού.",
+      "es": "Ubicaciones de grabación y timeshift, comparación de mediciones y reparación desde el menú.",
+      "et": "Salvestuse ja ajanihke asukohad, mõõtmiste võrdlus ning rikutud paigalduse parandamine menüüst.",
+      "fa": "مسیر ضبط و توقف زنده، مقایسه اندازه‌گیری‌ها و تعمیر نصب آسیب‌دیده از منو.",
+      "fr": "Destinations d’enregistrement et de timeshift, comparaison des mesures et réparation de l’installation depuis le menu.",
+      "hu": "A felvételek és a timeshift célhelyei, mérések összehasonlítása és hibás telepítés javítása a menüből.",
+      "it": "Percorsi di registrazione e timeshift, confronto delle misurazioni e riparazione dell’installazione dal menu.",
+      "lt": "Įrašų ir laiko poslinkio vietos, matavimų palyginimas ir pažeisto diegimo taisymas meniu.",
+      "nl": "Opname- en timeshiftlocaties, meetresultaten vergelijken en een beschadigde installatie herstellen vanuit het menu.",
+      "pl": "Lokalizacje nagrań i timeshiftu, porównanie pomiarów oraz naprawa uszkodzonej instalacji z menu.",
+      "pt": "Locais de gravação e timeshift, comparação de medições e reparação da instalação no menu.",
+      "ro": "Locațiile pentru înregistrare și timeshift, compararea măsurătorilor și repararea instalării din meniu.",
+      "tr": "Kayıt ve zaman kaydırma konumları, ölçüm karşılaştırması ve hasarlı kurulumun menüden onarılması.",
+      "uk": "Розташування записів і таймшифту, порівняння вимірювань і відновлення пошкодженої інсталяції з меню.",
+      "zh": "查看录制和时移位置、比较测速结果，并通过菜单修复损坏的安装。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJiYjE4NjdmOWExOTQzOGEyOWIwYjNkOWQzOGNiOTJjZjcyMWZkOTlkIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNWExMWY5OGRiY2IxZTA2NzFiZDVmYjcyN2NiZDcxMWI2YzYxMWJiZjcwYTQyZTc4ZGY3NzAxY2YzMThjNDM4ZiIsInZlcnppYSI6IjAuNDEuNDEiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQxIn0K",
+      "podpis_b64": "XiumdOd2szSbU2RPeNKWrbdF13OYi/b56TIy2Dtv8DkA74waS/2MUhiPwyNkmWAoZogTrSUHrnwhgmxE0iVCBQ=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "bb1867f9a19438a29b0b3d9d38cb92cf721fd99d",
+    "workflow_run": 48775831341,
+    "bytes": 5890116,
+    "sha256": "5a11f98dbcb1e0671bd5fb727cbd711b6c611bbf70a42e78df7701cf318c438f",
+    "release": "v0.41.41"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.41",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "bb1867f9a19438a29b0b3d9d38cb92cf721fd99d",
+  "previous_release": {
     "version": "0.41.40",
     "tag": "v0.41.40",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.40/enigma2-plugin-extensions-gsu_0.41.40_all.ipk",
@@ -40,65 +99,6 @@
     "warder_signature": {
       "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI3YzIzZjdhYzIwM2IzMGE1NGIyOTFhYjM0OTczNDhmMzliYzY2ZDBhIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiMjJjNThiNTliNzdiMTIyZTVhYzJiMDA3ZTAxNjFiMmIyNTA4MDIzYmJlN2JmNmFkNmQzNjk4YmUyYWRkMTc3MiIsInZlcnppYSI6IjAuNDEuNDAiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQwIn0K",
       "podpis_b64": "OOCBH8EMFzSWRuGwezTdmTrJUKlQuSX33CEOQFBCrOfd1B9KOEJAhQuEy+rNdtiDgINPFm6NXuIsY62ShBHlDQ=="
-    }
-  },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "7c23f7ac203b30a54b291ab3497348f39bc66d0a",
-    "workflow_run": 47806696187,
-    "bytes": 5877576,
-    "sha256": "22c58b59b77b122e5ac2b007e0161b2b2508023bbe7bf6ad6d3698be2add1772",
-    "release": "v0.41.40"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.40",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "7c23f7ac203b30a54b291ab3497348f39bc66d0a",
-  "previous_release": {
-    "version": "0.41.21",
-    "tag": "v0.41.21",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.21/enigma2-plugin-extensions-gsu_0.41.21_all.ipk",
-    "sha256": "d6d6fe0bdb71bc18b162d4fbd05a7482e8c8b9857d7c38b3ca2b88d3d3b81c00",
-    "bytes": 4139710,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.21",
-    "notes": "The updater waits for a busy OPKG lock and retries only a rejected attempt.",
-    "notes_i18n": {
-      "al": "Version i verifikuar në marrës fizikë.",
-      "cs": "Verze ověřená na fyzických přijímačích.",
-      "de": "Der Updater wartet auf eine belegte OPKG-Sperre und wiederholt nur abgewiesene Versuche.",
-      "el": "Έκδοση που δοκιμάστηκε σε πραγματικούς δέκτες.",
-      "en": "The updater waits for a busy OPKG lock and retries only a rejected attempt.",
-      "es": "Versión verificada en receptores físicos.",
-      "et": "Füüsilistel vastuvõtjatel kontrollitud versioon.",
-      "fa": "نسخهٔ آزمایش‌شده روی گیرنده‌های واقعی.",
-      "fr": "Version vérifiée sur des récepteurs physiques.",
-      "hu": "Valódi vevőkészülékeken ellenőrzött verzió.",
-      "it": "Versione verificata su ricevitori fisici.",
-      "lt": "Versija patikrinta fiziniuose imtuvuose.",
-      "nl": "Versie getest op fysieke ontvangers.",
-      "pl": "Wersja sprawdzona na fizycznych odbiornikach.",
-      "pt": "Versão verificada em recetores físicos.",
-      "ro": "Versiune verificată pe receptoare fizice.",
-      "ru": "Обновление ожидает освобождения блокировки OPKG и повторяет только отклонённую попытку.",
-      "sk": "Aktualizátor pri obsadenom zámku OPKG počká a zopakuje iba odmietnutý pokus.",
-      "tr": "Fiziksel alıcılarda doğrulanmış sürüm.",
-      "uk": "Версію перевірено на фізичних приймачах.",
-      "zh": "此版本已在实体接收机上验证。"
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhNWQ2NDA1YmVhNzNhMmQyNGVjZmFjNzk3ZjNmMzc2YWM2OTUxYzQ4Iiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiZDZkNmZlMGJkYjcxYmMxOGIxNjJkNGZiZDA1YTc0ODJlOGM4Yjk4NTdkN2MzOGIzY2EyYjg4ZDNkM2I4MWMwMCIsInZlcnppYSI6IjAuNDEuMjEiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjIxIn0K",
-      "podpis_b64": "FTiCvrdpk9TNxdvkxye0BH3ur5YJoyXkFEUXnSfHHk2s76T5sVOJJ4nqGlPuOslFMQqIiCj7DANeMSa6z/rBDw=="
     }
   },
   "peer_production": {
