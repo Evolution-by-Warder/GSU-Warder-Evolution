@@ -1,0 +1,94 @@
+"""GSU native updater: background signed updates, no receiver GUI restart."""
+from .plugin_update_ui import text,connect,UpdateOffer,StartupUpdateCheck
+from . import warder_hot_store as store, warder_hot_runtime as runtime
+from Screens.MessageBox import MessageBox
+import queue,threading
+
+class HotUpdateCheck:
+    def __init__(self,screen,api,store_factory=store.RuntimeStore,feed_factory=store.Feed,thread_factory=threading.Thread):
+        self.screen,self.api=screen,api
+        self.store_factory,self.feed_factory,self.thread_factory=store_factory,feed_factory,thread_factory
+        self.alive=True;self.started=False;self.busy=False;self.phase='idle';self.manual=False
+        self.results=queue.Queue();self.timer=api['eTimer']();self.connection=connect(self.timer,self.poll)
+        self.stop_event=threading.Event()
+        screen.onLayoutFinish.append(self.start);screen.onClose.append(self.stop)
+    def tr(self,s):return text(self.api,s)
+    def start(self):
+        if not self.started:self.started=True;self.request()
+    def notice(self,s,offer=None):
+        pane=getattr(self.screen,'_rightpane',None)
+        if pane is not None:pane.update_info(s,offer,self if offer else None)
+        else:self.screen.session.open(MessageBox,s,type=MessageBox.TYPE_INFO)
+    def idle(self,manual=False):
+        if getattr(self.screen.session,'current_dialog',self.screen) is not self.screen:return False
+        if getattr(getattr(self.screen,'_inline_ecm',None),'active',False):return False
+        pane=getattr(self.screen,'_rightpane',None)
+        return not getattr(pane,'active',False) or (manual and getattr(pane,'kind',None)=='update')
+    def request(self,manual=False):
+        if not self.alive or self.busy or runtime.busy() or not self.idle(manual):return False
+        self.busy=True;self.manual=manual;self.phase='check'
+        if manual:self.notice(self.tr('Checking for plugin updates…'))
+        self.spawn(self.check);return True
+    def spawn(self,worker):
+        try:self.thread_factory(target=worker,daemon=True).start()
+        except Exception as e:
+            if self.phase=='install':runtime.end_install()
+            self.results.put((self.phase,None,str(e)))
+        self.timer.start(250,False)
+    def check(self):
+        try:
+            s=self.store_factory();raw,sig=self.feed_factory().manifest()
+            m=store.parse(raw,sig,s.verify_fn)
+            current=s.current()
+            base=(runtime.BASE/'version').read_text().strip()
+            baseline=max(store.version_order(base),store.version_order(current[0].version) if current else (0,0,0,0))
+            if store.version_order(m.version)<=baseline:
+                self.results.put(('check',None,None));return
+            m,n,size=store.plan_download(raw,sig,runtime.BASE,s)
+            self.results.put(('check',(raw,sig,m,n,size),None))
+        except store.FeedUnavailable:self.results.put(('check',None,None))
+        except Exception as e:self.results.put(('check',None,str(e)))
+    def answer(self,offer,accepted):
+        if not accepted or not self.alive:return
+        if self.phase=='install' or not self.idle(self.manual) or not runtime.begin_install():
+            if self.manual:self.notice('Aktualizácia je momentálne zaneprázdnená.')
+            return
+        self.busy=True;self.phase='install';self.stop_event.clear()
+        if self.manual:self.notice(self.tr('Downloading, verifying and installing the update…'))
+        self.spawn(lambda:self.install(offer))
+    def install(self,offer):
+        try:
+            raw,sig,m,n,size=offer
+            s=self.store_factory();result=s.stage(raw,sig,self.feed_factory().blob,runtime.BASE,self.stop_event)
+            item=('install',result,None)
+        except Exception as e:item=('install',None,str(e))
+        finally:runtime.end_install()
+        self.results.put(item)
+    def poll(self):
+        if not self.alive or not self.idle(self.manual) or runtime.busy() and self.phase=='check':return
+        try:phase,result,error=self.results.get_nowait()
+        except queue.Empty:return
+        self.timer.stop();self.busy=False;self.phase='idle'
+        if phase=='check':
+            if error or result is None:
+                if self.manual:
+                    if error:self.notice(self.tr('Update check failed.')+'\n'+error)
+                    else:
+                        # Full signed package fallback only after a normal absent/current
+                        # runtime feed, never after invalid signatures or transport errors.
+                        legacy=getattr(self.screen,'_warder_package_update_fallback',None)
+                        if legacy is None:
+                            legacy=StartupUpdateCheck(self.screen,self.api)
+                            self.screen._warder_package_update_fallback=legacy
+                        legacy.request(manual=True)
+                return
+            raw,sig,m,n,size=result
+            message='GSU Warder Evolution\n\n'+self.screen.readVersion()+' → '+m.version+'\nZmenené súbory: '+str(n)+'\nStiahnuť: '+str(round(size/1024,1))+' kB\n\nPo aktualizácii sa znovu otvorí iba GSU.'
+            if not self.manual:self.answer(result,True)
+            elif hasattr(self.screen,'_rightpane'):self.notice(message,result)
+            else:self.screen.session.openWithCallback(lambda accepted:self.answer(result,accepted),UpdateOffer,message,self.api,default=False)
+        elif error:
+            if self.manual:self.notice(self.tr('Update failed.')+'\n'+error)
+        else:self.screen.close(runtime.REOPEN)
+    def stop(self):
+        self.alive=False;self.stop_event.set();self.timer.stop()

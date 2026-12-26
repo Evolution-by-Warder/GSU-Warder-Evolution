@@ -1,0 +1,13 @@
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+try:
+    from Tools.HardwareInfo import HardwareInfo
+except ModuleNotFoundError as exc:
+    if exc.name != 'Tools.HardwareInfo':
+        raise
+    from Components.SystemInfo import BoxInfo
+
+    class HardwareInfo:
+
+        def get_device_name(self):
+            return BoxInfo.getItem('machinebuild') or BoxInfo.getItem('model') or ''

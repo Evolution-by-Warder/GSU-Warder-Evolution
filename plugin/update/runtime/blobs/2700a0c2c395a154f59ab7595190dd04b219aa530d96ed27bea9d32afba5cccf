@@ -1,0 +1,271 @@
+"""One final Warder black/gold skin transform. Layout and widget names stay intact.
+Only real GSU screens are themed; embedded controller layouts remain original until composed.
+"""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from math import log
+ROOT = Path(__file__).parent / 'images' / 'warder-gold'
+PANEL_SIZES = ((1050, 800), (730, 800), (1810, 800), (1734, 650), (820, 492), (558, 308), (658, 612), (1020, 650), (630, 422), (400, 272), (400, 330), (698, 622), (668, 76), (1008, 76), (356, 100), (470, 120), (855, 170), (334, 67), (1680, 80), (640, 360), (930, 790), (1050, 650), (540, 320), (410, 140), (140, 70))
+BASE = '#00050506'
+GOLD = '#00d8c394'
+LINE = '#00b89b56'
+CLEAR = '#ff000000'
+PANELS = {'#00102136', '#1a102136', '#00172539', '#000d1d2c', '#00203548', '#00243b50', '#002b465b', '#003e575e', '#353e575e'}
+BORDERS = {'#003ee8ff', '#00314b65', '#002b465b', '#004b728b', '#888888', '#00888888'}
+COLORS = {**{v: '#001b1813' for v in PANELS}, '#00071627': BASE, '#31000000': BASE, '#41000000': '#00101010', '#003ee8ff': GOLD, '#002a70ad': '#003e3323', '#00314b65': LINE, '#004b728b': LINE, '#002f465a': '#003c3324', '#00bcd2df': '#00c8c0aa', '#009fbdd0': '#00c8c0aa', '#00d1e3f3': '#00e7e0d1', '#00e2edf5': '#00eeeeee', '#00d7edf7': '#00e7e0d1', '#00eef8ff': '#00eeeeee', '#00e5f5ff': '#00eeeeee', '#00c6dce9': '#00c8c0aa', '#666666': '#00c8c0aa', '#00666666': '#00c8c0aa', '#003de0f2': GOLD, '#001a58a6': '#00574a30'}
+
+def geometry(n):
+    try:
+        x, y = map(int, n.get('position', '').split(','))
+        w, h = map(int, n.get('size', '').split(','))
+        return (x, y, w, h)
+    except (ValueError, TypeError):
+        return None
+
+def area(n):
+    g = geometry(n)
+    return g[2] * g[3] if g else 0
+
+def color(n):
+    return n.get('backgroundColor', '').lower()
+
+def panel_path(w, h):
+    ratio = max(0.01, w / max(1, h))
+    a, b = min(PANEL_SIZES, key=lambda p: abs(log(ratio / (p[0] / p[1]))) + 0.12 * abs(log(max(1, w * h) / (p[0] * p[1]))))
+    return str(ROOT / f'panel-{a}x{b}.png')
+
+def panel(n, box=None):
+    x, y, w, h = box or geometry(n)
+    z = n.get('zPosition', '-1')
+    n.tag = 'ePixmap'
+    n.attrib.clear()
+    n.attrib.update(position=f'{x},{y}', size=f'{w},{h}', pixmap=panel_path(w, h), scale='1', alphatest='blend', zPosition=z)
+KEYS = {'red': '#00f1767a', 'green': '#0072d697', 'yellow': '#00f4cf67', 'blue': '#0066bbff'}
+OLD_KEYS = {'red': {'red', '#00ff526a', '#00ff0000', '#ff0000', '#00f1767a'}, 'green': {'green', '#0039ff59', '#0000ff00', '#00ff00', '#0072d697'}, 'yellow': {'yellow', '#00ffdb52', '#00ffff00', '#ffff00', '#00f4cf67'}, 'blue': {'blue', '#0045b9ff', '#000000ff', '#0000ff', '#0066bbff'}}
+
+def _key(n):
+    nm = (n.get('name') or n.get('source') or '').lower()
+    parts = nm.split('_')
+    for key in KEYS:
+        if nm == key or parts[-1] == key or (key in parts and 'button' in parts):
+            return key
+    return next((k for k, values in OLD_KEYS.items() if n.get('foregroundColor', '').lower() in values), None)
+
+def _footer(root, screen, W, H):
+    if screen is None:
+        return
+    from Components.Label import Label
+    matching = []
+    scale = H / 1080.0
+    for n in list(root):
+        if n.tag != 'widget' or not (n.get('name') or n.get('source')) or (not geometry(n)):
+            continue
+        x, y, w, h = geometry(n)
+        nm = n.get('name') or n.get('source')
+        key = _key(n)
+        component = screen.get(nm)
+        if key is None or y < H * 0.76 or (not (hasattr(component, 'getText') or hasattr(component, 'text'))) or (w < 40) or (h < 10):
+            continue
+        matching.append((n, nm, key, x, y, w, h))
+    links = []
+    remove = set()
+    for _, nm, key, x, y, w, h in matching:
+        for n in root:
+            if n.tag != 'eLabel' or n.get('text') or (not geometry(n)):
+                continue
+            lx, ly, lw, lh = geometry(n)
+            if color(n) in OLD_KEYS[key] and lh <= max(5, round(5 * scale)) and (abs(ly - y) <= max(16, round(25 * scale))) and (lx < x + w) and (lx + lw > x):
+                remove.add(n)
+    for n in remove:
+        root.remove(n)
+    for n, nm, key, x, y, w, h in matching:
+        n.set('foregroundColor', KEYS[key])
+        line = '_warder_footer_line_' + nm
+        lw = max(24, round(w * 0.46))
+        lh = max(2, round(2.5 * scale))
+        ly = y + round(6 * scale) if h >= round(65 * scale) else max(0, y - round(10 * scale))
+        screen[line] = Label('')
+        ET.SubElement(root, 'widget', name=line, position=f'{x + (w - lw) // 2},{ly}', size=f'{lw},{lh}', backgroundColor=KEYS[key], transparent='0', zPosition=str(max(2, int(n.get('zPosition', '2')))))
+        links.append((line, nm))
+    screen._warder_footer_lines = links
+
+def _live_frame(root, screen, W, H):
+    if screen is None or type(screen).__name__ != 'SysUtilMngMain':
+        return
+    from Components.Pixmap import Pixmap
+    for n in list(root):
+        if n.get('render') != 'Pig' or not geometry(n):
+            continue
+        x, y, w, h = geometry(n)
+        pad = max(2, round(2 * W / 1920))
+        g = (x - pad, y - pad, w + 2 * pad, h + 2 * pad)
+        for other in root:
+            b = geometry(other)
+            if b and other.get('name', '').startswith('right_decoration_') and all((abs(a - v) <= 3 for a, v in zip(b, g))):
+                other.set('transparent', '1')
+                other.set('backgroundColor', CLEAR)
+        key = '_warder_live_frame'
+        screen[key] = Pixmap()
+        screen._warder_live_frame_key = key
+        ET.SubElement(root, 'widget', name=key, position=f'{g[0]},{g[1]}', size=f'{g[2]},{g[3]}', pixmap=str(ROOT / 'live-video-frame.png'), scale='1', alphatest='blend', zPosition=str(int(n.get('zPosition', '2')) + 2))
+        break
+
+def _scrollbar_style(node, width, component, scroll=False):
+    """Only advertise optional skin properties supported by the actual image."""
+    if scroll:
+        if not hasattr(component, 'slider'):
+            return
+    else:
+        from enigma import eListbox
+        if not callable(getattr(eListbox, 'setScrollbarRadius', None)):
+            return
+    node.set('scrollbarForegroundColor', '#00b89b56')
+    node.set('scrollbarBackgroundColor', '#00211d16')
+    node.set('scrollbarBorderColor', '#00574a30')
+    node.set('scrollbarBorderWidth', '1')
+    node.set('scrollbarWidth', str(max(6, round(12 * width / 1920))))
+    node.set('scrollbarRadius', str(max(3, round(6 * width / 1920))))
+
+def theme_skin(value, screen=None):
+    if not isinstance(value, str) or not value.lstrip().startswith('<screen'):
+        return value
+    root = ET.fromstring(value)
+    name = root.get('name', '')
+    overlay = type(screen).__name__ in ('OnScreenEcmScreen', 'SelectPosition') if screen is not None else False
+    try:
+        W, H = map(int, root.get('size').split(','))
+    except (AttributeError, ValueError):
+        return value
+    if not overlay:
+        root.set('backgroundColor', BASE)
+    else:
+        root.set('backgroundColor', COLORS.get(color(root), root.get('backgroundColor', CLEAR)))
+    nodes = list(root)
+    filled = []
+    removed = set()
+    made = 0
+    candidates = sorted([n for n in nodes if n.tag == 'eLabel' and (not n.get('name')) and (not n.get('text')) and geometry(n)], key=area)
+    for n in candidates:
+        g = geometry(n)
+        x, y, w, h = g
+        if color(n) not in PANELS or w < 55 or h < 35 or (n in removed):
+            continue
+        outer = next((m for m in candidates if m is not n and m not in removed and (color(m) in BORDERS) and (geometry(m)[0] <= x) and (geometry(m)[1] <= y) and (0 <= w + 10 - geometry(m)[2] <= 10) and (0 <= h + 10 - geometry(m)[3] <= 10) and (x - geometry(m)[0] <= 5) and (y - geometry(m)[1] <= 5) and (area(m) >= area(n))), None)
+        if outer is not None:
+            g = geometry(outer)
+            panel(outer, g)
+            root.remove(n)
+            removed.add(n)
+            filled.append(g)
+        else:
+            panel(n)
+            filled.append(g)
+        made += 1
+    borders = [n for n in candidates if n not in removed and n.tag == 'eLabel' and (color(n) in BORDERS) and geometry(n)]
+    used = set()
+    for top in borders:
+        if top in used:
+            continue
+        x, y, w, h = geometry(top)
+        if w < 65 or h > 5:
+            continue
+        for bottom in borders:
+            if bottom in used or bottom is top:
+                continue
+            bx, by, bw, bh = geometry(bottom)
+            if abs(bx - x) > 3 or abs(bw - w) > 4 or by - y < 40 or (bh > 5):
+                continue
+            left = next((v for v in borders if v not in used and abs(geometry(v)[0] - x) <= 3 and (abs(geometry(v)[1] - y) <= 5) and (geometry(v)[2] <= 5) and (abs(geometry(v)[3] - (by + bh - y)) <= 10)), None)
+            right = next((v for v in borders if v not in used and abs(geometry(v)[0] + geometry(v)[2] - (x + w)) <= 5 and (abs(geometry(v)[1] - y) <= 5) and (geometry(v)[2] <= 5) and (abs(geometry(v)[3] - (by + bh - y)) <= 10)), None)
+            if left is None or right is None or left is right:
+                continue
+            group = (top, bottom, left, right)
+            used.update(group)
+            box = (x, y, w, by + bh - y)
+            if not any((all((abs(a - b) <= 6 for a, b in zip(box, g))) for g in filled)):
+                top.set('zPosition', '-1')
+                panel(top, box)
+                filled.append(box)
+                made += 1
+                group = (bottom, left, right)
+            for v in group:
+                root.remove(v)
+            break
+    for n in list(root):
+        g = geometry(n)
+        if n.tag == 'ePixmap' and g and (Path(n.get('pixmap', '')).name == 'frame.png') and (g[2] > 100) and (g[3] > 60):
+            panel(n)
+            made += 1
+    for n in list(root):
+        g = geometry(n)
+        if n.tag == 'eLabel' and (not n.get('name')) and (not n.get('text')) and g and (color(n) in BORDERS) and (g[2] > 100) and (g[3] > 45):
+            panel(n)
+            made += 1
+    frames = [geometry(n) for n in root if n.tag == 'ePixmap' and '/warder-gold/panel-' in n.get('pixmap', '') and geometry(n)]
+    tolerance = max(3, round(4 * W / 1920))
+    for n in list(root):
+        g = geometry(n)
+        if n.tag != 'eLabel' or n.get('name') or n.get('text') or (not g) or (color(n) not in BORDERS):
+            continue
+        x, y, w, h = g
+        for bx, by, bw, bh in frames:
+            horizontal = h <= tolerance and abs(x - bx) <= tolerance and (abs(w - bw) <= tolerance) and (abs(y - by) <= tolerance or abs(y + h - (by + bh)) <= tolerance)
+            vertical = w <= tolerance and abs(y - by) <= tolerance and (abs(h - bh) <= tolerance) and (abs(x - bx) <= tolerance or abs(x + w - (bx + bw)) <= tolerance)
+            if horizontal or vertical:
+                root.remove(n)
+                break
+    if not made and (not overlay) and (min(W, H) >= 80):
+        bg = ET.Element('ePixmap', position='0,0', size=f'{W},{H}', pixmap=panel_path(W, H), scale='1', alphatest='blend', zPosition='-5')
+        root.insert(0, bg)
+    for n in root:
+        nm = n.get('name', '')
+        g = geometry(n)
+        for attr in ('backgroundColor', 'foregroundColor', 'backgroundColorSelected', 'foregroundColorSelected', 'borderColor', 'shadowColor', 'scrollbarForegroundColor', 'scrollbarBackgroundColor'):
+            if attr not in n.attrib:
+                continue
+            old = n.get(attr)
+            mapped = COLORS.get(old.lower())
+            if mapped:
+                n.set(attr, mapped)
+        if nm.startswith('right_opaque_') or nm == 'inline_ecm_mask':
+            n.set('backgroundColor', CLEAR)
+            n.set('transparent', '1')
+        if n.tag == 'widget' and g:
+            comp = screen.get(nm) if screen is not None and nm else None
+            islist = comp is not None and hasattr(comp, 'l') and hasattr(comp, 'onSelectionChanged')
+            isscroll = comp is not None and hasattr(comp, 'pageHeight') and hasattr(comp, 'pageDown') and (not islist)
+            if islist:
+                n.set('transparent', '1')
+                n.set('backgroundColor', CLEAR)
+                n.set('backgroundColorSelected', '#00080808')
+                n.set('foregroundColorSelected', '#00ffffff')
+                n.attrib.pop('selectionPixmap', None)
+                if not hasattr(comp, 'warder_refresh'):
+                    from .warder_theme_controls import selection_path
+                    try:
+                        row = int(n.get('itemHeight', '0'))
+                    except ValueError:
+                        row = 0
+                    if row <= 0:
+                        get_height = getattr(comp.l, 'getItemHeight', None)
+                        if callable(get_height):
+                            row = int(get_height())
+                    if row <= 0:
+                        row = max(12, round(48 * H / 1080))
+                    n.set('selectionPixmap', selection_path(max(4, g[2]), row))
+                n.set('scrollbarMode', n.get('scrollbarMode', 'showOnDemand'))
+                _scrollbar_style(n, W, comp)
+            elif isscroll or (n.get('font') and color(n) in (BASE, '#001b1813', '#00101010') and (nm not in ('select_pict',))):
+                n.set('backgroundColor', CLEAR)
+                n.set('transparent', '1')
+                if isscroll:
+                    _scrollbar_style(n, W, comp, scroll=True)
+        if n.tag == 'eLabel' and n.get('text') and (color(n) in (BASE, '#001b1813')):
+            n.set('transparent', '1')
+            n.set('backgroundColor', CLEAR)
+    if not overlay:
+        _footer(root, screen, W, H)
+        _live_frame(root, screen, W, H)
+    return ET.tostring(root, encoding='unicode')

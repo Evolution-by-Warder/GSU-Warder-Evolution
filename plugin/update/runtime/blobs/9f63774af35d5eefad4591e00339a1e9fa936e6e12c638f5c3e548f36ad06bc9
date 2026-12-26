@@ -1,0 +1,190 @@
+"""Bounded OPKG diagnostics for Warder-owned invocations, not the system CLI."""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+from collections import deque
+import os
+from pathlib import Path
+import re
+import selectors
+import stat
+import subprocess
+import tempfile
+import time
+ROOT = Path('/var/lib/warder-opkg-diagnostics')
+LIMIT = 256 * 1024
+TAIL = 16 * 1024
+_OBSOLETE = b'Removing obsolete file '
+_ERROR = re.compile(b'\\b(?:error|failed|cannot|denied|warning|traceback)\\b', re.I)
+_SECRET = re.compile(b'https?://[^\\s]+', re.I)
+
+def _redact(match):
+    url = match.group()
+    scheme, target = url.split(b'://', 1)
+    host, sep, path = target.partition(b'/')
+    host = host.rsplit(b'@', 1)[-1].split(b'?', 1)[0].split(b'#', 1)[0]
+    return scheme + b'://' + host + (b'/[redacted]' if sep else b'')
+
+def _save(product, code, output):
+    if not re.fullmatch('[a-z][a-z0-9-]{0,40}', product):
+        raise ValueError('Invalid diagnostic product')
+    temporary = None
+    try:
+        ROOT.mkdir(mode=448, exist_ok=True)
+        meta = ROOT.lstat()
+        if not stat.S_ISDIR(meta.st_mode) or meta.st_uid != os.geteuid() or stat.S_IMODE(meta.st_mode) != 448:
+            return None
+        name = ROOT / (product + '.log')
+        with tempfile.NamedTemporaryFile(dir=ROOT, prefix='.' + product + '-', delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(('OPKG result: %s\n' % code).encode())
+            stream.write(_SECRET.sub(_redact, output))
+        if code != 0:
+            failed = ROOT / (product + '-error.log')
+            os.replace(temporary, failed)
+            return str(failed)
+        os.replace(temporary, name)
+        return str(name)
+    except OSError:
+        return None
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+def run_install(command, product, *, timeout=None, text=False, **_options):
+    """Stream without buffering the whole transaction, and keep the exact exit code."""
+    head, tail, raw_tail = (bytearray(), bytearray(), bytearray())
+    count = 0
+    exceptional = deque(maxlen=7)
+    first_error = None
+    partial = b''
+    display_count = 0
+
+    def remember(line):
+        nonlocal first_error, display_count
+        if line.startswith(_OBSOLETE):
+            return
+        if _ERROR.search(line):
+            if first_error is None:
+                first_error = line[:768]
+            else:
+                exceptional.append(line[:768])
+        display_count += len(line) + 1
+        tail.extend(line + b'\n')
+        if len(tail) > TAIL:
+            del tail[:-TAIL]
+
+    def retained_errors():
+        return () if first_error is None else (first_error, *exceptional)
+
+    def diagnostic():
+        output = bytes(head)
+        if count > LIMIT:
+            lines = retained_errors()
+            if lines:
+                output += b'\n[retained diagnostics]\n' + b'\n'.join(lines)
+            output += b'\n[output truncated, final lines follow]\n' + bytes(raw_tail)
+        return output
+    deadline = None if timeout is None else time.monotonic() + timeout
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, close_fds=True) as child:
+        try:
+            with selectors.DefaultSelector() as selector:
+                selector.register(child.stdout, selectors.EVENT_READ)
+                while True:
+                    left = None if deadline is None else max(0, deadline - time.monotonic())
+                    if not selector.select(left):
+                        raise subprocess.TimeoutExpired(command, timeout)
+                    data = os.read(child.stdout.fileno(), 8192)
+                    if not data:
+                        break
+                    count += len(data)
+                    *lines, partial = (partial + data).split(b'\n')
+                    for line in lines:
+                        remember(line)
+                    head.extend(data[:max(0, LIMIT - len(head))])
+                    raw_tail.extend(data)
+                    if len(raw_tail) > TAIL:
+                        del raw_tail[:-TAIL]
+            if partial:
+                remember(partial)
+            code = child.wait(timeout=None if deadline is None else max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+            if partial:
+                remember(partial)
+            _save(product, 'timeout', diagnostic())
+            raise
+    display = bytes(tail)
+    if display_count > TAIL:
+        display = b'[earlier output in diagnostics]\n' + display
+    result = subprocess.CompletedProcess(command, code, display.decode('utf-8', 'replace') if text else display)
+    result.warder_errors = retained_errors()
+    result.warder_log = _save(product, code, diagnostic())
+    return result
+
+def error_summary(result):
+    output = result.stdout or ''
+    if isinstance(output, bytes):
+        output = output.decode('utf-8', 'replace')
+    output = _SECRET.sub(_redact, output.encode()).decode('utf-8', 'replace')
+    salient = getattr(result, 'warder_errors', ())
+    if salient:
+        output = _SECRET.sub(_redact, b'\n'.join(salient)).decode('utf-8', 'replace')
+    lines = [line for line in output.splitlines() if not line.startswith(_OBSOLETE.decode('ascii'))]
+    if not lines:
+        lines = ['No additional OPKG diagnostic.']
+    body = '\n'.join(lines[-8:])
+    if len(body) > 1200:
+        body = lines[0][:600] + '\n[…]\n' + body[-590:]
+    message = 'OPKG (%s): %s' % (result.returncode, body)
+    path = getattr(result, 'warder_log', None)
+    if path:
+        message += '\nLog: ' + path
+    return message
+
+def can_repair(fields, wanted, *, public=None):
+    if not isinstance(wanted, str):
+        return False
+    identity = re.fullmatch('(?:(?:0|[1-9][0-9]*):)?([0-9]+\\.[0-9]+\\.[0-9]+(?:-test[0-9]+)?)(?:-r?[0-9]+)?', wanted)
+    return identity is not None and (public is None or identity[1] == public) and (fields.get('Version') == wanted) and (fields.get('Status', '').split() == ['install', 'ok', 'half-installed'])
+
+def repair_command(path, fields, wanted):
+    """Only explicit repair of the exact verified half-installed package."""
+    if not can_repair(fields, wanted):
+        raise ValueError('OPKG repair requires the exact half-installed package version')
+    return ['opkg', 'install', '--force-reinstall', str(path)]
+
+def read_package_state(package, runner=subprocess.run):
+    result = runner(['opkg', 'status', package], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=12)
+    if result.returncode:
+        raise ValueError(error_summary(result))
+    found = []
+    for block in (result.stdout or '').split('\n\n'):
+        fields = {}
+        duplicate = False
+        for line in block.splitlines():
+            if ': ' in line and (not line[:1].isspace()):
+                name, value = line.split(': ', 1)
+                duplicate |= name in fields
+                fields[name] = value
+        if fields.get('Package') == package:
+            if duplicate:
+                raise ValueError('Ambiguous OPKG package status fields')
+            found.append(fields)
+    if len(found) > 1:
+        raise ValueError('Ambiguous OPKG package state')
+    return found[0] if found else {}
+
+def check_pending_requests():
+    """Detect the reproduced Radio solver obstruction without writing OPKG state."""
+    package = 'enigma2-plugin-extensions-radio-warder-evolution'
+    result = subprocess.run(['opkg', 'status', package], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=12)
+    if result.returncode:
+        raise ValueError(error_summary(result))
+    for block in (result.stdout or '').split('\n\n'):
+        fields = dict((line.split(': ', 1) for line in block.splitlines() if ': ' in line and (not line[:1].isspace())))
+        if fields.get('Package') == package and fields.get('Version') == '0.2.8-1' and (fields.get('Status', '').split() == ['install', 'prefer', 'not-installed']):
+            raise ValueError('OPKG: Radio 0.2.8-1 is marked install prefer not-installed; resolve the pending Radio request before updating. No package status was changed.')

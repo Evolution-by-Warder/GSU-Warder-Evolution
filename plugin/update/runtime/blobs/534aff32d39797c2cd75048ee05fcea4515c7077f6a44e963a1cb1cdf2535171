@@ -1,0 +1,552 @@
+"""GSU-local native selection and scrollbar adapter for MenuList, ConfigList and ScrollLabel.
+Native content, row IDs, ConfigElement edit lifecycle and remote actions are never replaced.
+"""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+from pathlib import Path
+import math, struct, zlib, tempfile
+from enigma import eListbox, ePixmap, ePoint, eSize, eTimer, getDesktop
+from Tools.LoadPixmap import LoadPixmap
+from Components.MenuList import MenuList
+from Components.MultiContent import MultiContentEntryPixmapAlphaBlend
+from Components.ScrollLabel import ScrollLabel
+from enigma import BT_SCALE, eListboxPythonMultiContent
+from skin import parseColor
+ART = Path(__file__).parent / 'images' / 'warder-gold'
+_PIXMAPS = {}
+_PATHS = {}
+_TEMP = None
+
+def _chunk(kind, data):
+    return struct.pack('!I', len(data)) + kind + data + struct.pack('!I', zlib.crc32(kind + data) & 4294967295)
+
+def selection_png(width, height):
+    """Actual native list dimensions, including changing inline pane row heights.
+    Scanline construction takes O(height*radius), not a per-pixel full-screen render.
+    """
+    width = max(4, int(width))
+    height = max(4, int(height))
+    pad = max(1, min(3, height // 15))
+    r = max(2, min(17, height // 5, (width - 2) // 2))
+    edge = 2 if height >= 40 else 1
+
+    def inset(y, h, rad):
+        d = min(y, h - 1 - y)
+        return max(0, rad - int(math.sqrt(max(0, rad * rad - (rad - d - 1) ** 2)))) if d < rad else 0
+    rows = []
+    innerh = height - 2 * pad
+    for y in range(height):
+        if y < pad or y >= height - pad:
+            rows.append(b'\x00' + b'\x00' * (4 * width))
+            continue
+        yy = y - pad
+        outer = inset(yy, innerh, r)
+        tail = outer
+        available = width - 2 * outer
+        if yy < edge or yy >= innerh - edge or available <= 2 * edge:
+            middle = bytes((160, 129, 66, 255)) * available
+        else:
+            inn = max(outer + edge, edge + inset(yy - edge, innerh - 2 * edge, max(1, r - edge)))
+            b = inn - outer
+            t = y / max(1, height - 1)
+            rgb = tuple((round(a + (c - a) * t) for a, c in zip((76, 61, 38), (31, 27, 22))))
+            middle = bytes((160, 129, 66, 255)) * b + bytes(rgb + (255,)) * max(0, width - 2 * inn) + bytes((160, 129, 66, 255)) * b
+        rows.append(b'\x00' + b'\x00' * (4 * outer) + middle + b'\x00' * (4 * tail))
+    return b'\x89PNG\r\n\x1a\n' + _chunk(b'IHDR', struct.pack('!IIBBBBB', width, height, 8, 6, 0, 0, 0)) + _chunk(b'IDAT', zlib.compress(b''.join(rows), 6)) + _chunk(b'IEND', b'')
+
+def selection_path(w, h):
+    global _TEMP
+    w, h = (int(w), int(h))
+    key = (w, h)
+    if key not in _PATHS:
+        if _TEMP is None:
+            _TEMP = Path(tempfile.mkdtemp(prefix='warder-gsu-ui-'))
+        p = _TEMP / ('%dx%d.png' % key)
+        p.write_bytes(selection_png(w, h))
+        _PATHS[key] = str(p)
+    return _PATHS[key]
+
+def selection_picture(w, h):
+    key = (int(w), int(h))
+    if key not in _PIXMAPS:
+        _PIXMAPS[key] = LoadPixmap(path=selection_path(*key))
+    return _PIXMAPS[key]
+
+def set_rows(component, rows):
+    """All existing GSU model updates use this single entry point; ConfigList stays native."""
+    if isinstance(component, RoundedMenuList):
+        component.setList(rows)
+    else:
+        component.l.setList(rows)
+
+class RoundedMenuList(MenuList):
+    """PiconHub T6 method: explicit full-row background, then original text and icons.
+    Raw row metadata and callers' getCurrent/list contracts remain unchanged.
+    """
+
+    def __init__(self, rows, enableWrapAround=False, content=eListboxPythonMultiContent):
+        self._raw = []
+        self._rendered = []
+        self._focused = -1
+        self._active = True
+        self._busy = False
+        self._geometry = None
+        super().__init__([], enableWrapAround, content)
+        self.setList(rows)
+
+    def _index(self):
+        if not self._raw:
+            return -1
+        return max(0, min(self.l.getCurrentSelectionIndex(), len(self._raw) - 1))
+
+    def _dimensions(self):
+        if self.instance is None:
+            return None
+        size = self.instance.size()
+        h = self.instance.getItemHeight()
+        margin = round(24 * getDesktop(0).size().width() / 1920)
+        if size.width() <= margin + 4 or h < 4:
+            return None
+        return (size.width() - margin, h)
+
+    def _render(self, index, active):
+        row = self._raw[index]
+        if not active or self._geometry is None:
+            return list(row)
+        w, h = self._geometry
+        pic = selection_picture(w, h)
+        result = [row[0]]
+        if pic is not None:
+            result.append(MultiContentEntryPixmapAlphaBlend(pos=(0, 0), size=(w, h), png=pic, flags=BT_SCALE))
+        for entry in row[1:]:
+            if isinstance(entry, tuple) and entry[0] == eListboxPythonMultiContent.TYPE_TEXT and (len(entry) > 9) and (entry[9] is not None):
+                entry = entry[:8] + (entry[9],) + entry[9:]
+            result.append(entry)
+        return result
+
+    def setList(self, rows):
+        self._busy = True
+        try:
+            self._raw = list(rows)
+            self.list = self._raw
+            index = self._index()
+            self._focused = index if self._active else -1
+            self._rendered = [self._render(i, i == self._focused) for i in range(len(self._raw))]
+            self.l.setList(self._rendered)
+        finally:
+            self._busy = False
+        self.warder_refresh()
+
+    def getCurrent(self):
+        i = self._index()
+        return self._raw[i] if i >= 0 else None
+    current = property(getCurrent)
+
+    def _replace(self, i, active):
+        if not 0 <= i < len(self._raw):
+            return
+        row = self._render(i, active)
+        self._rendered[i] = row
+        update = getattr(self.l, 'updateEntry', None)
+        if callable(update):
+            update(i, row)
+        else:
+            invalidate = getattr(self.l, 'invalidateEntry', None)
+            if callable(invalidate):
+                invalidate(i)
+            else:
+                index = self._index()
+                self._busy = True
+                try:
+                    self.l.setList(self._rendered)
+                    self.moveToIndex(index)
+                finally:
+                    self._busy = False
+
+    def warder_refresh(self):
+        if self._busy or self.instance is None:
+            return
+        dims = self._dimensions()
+        if dims is None:
+            return
+        if dims != self._geometry:
+            self._geometry = dims
+            setter = getattr(self.instance, 'setSelectionEnable', None)
+            if callable(setter):
+                setter(False)
+            i = self._index()
+            self._focused = i if self._active else -1
+            self._replace(i, self._active)
+        old = self._focused
+        index = self._index() if self._active else -1
+        if old != index:
+            self._focused = index
+            self._replace(old, False)
+            self._replace(index, True)
+
+    def selectionChanged(self):
+        self.warder_refresh()
+        super().selectionChanged()
+
+    def selectionEnabled(self, enabled):
+        self._active = bool(enabled)
+        if self.instance is not None:
+            self.instance.setSelectionEnable(False)
+        self.warder_refresh()
+
+    def updateEntry(self, index, row):
+        if 0 <= index < len(self._raw):
+            self._raw[index] = row
+            self._replace(index, index == self._focused)
+
+def suffix():
+    return 'hd' if getDesktop(0).size().width() < 1600 else 'fhd'
+
+class RoundedBar:
+
+    def __init__(self, parent):
+        self.parts = []
+        self.signature = None
+        s = suffix()
+        self.width = 8 if s == 'hd' else 12
+        self.cap = self.width // 2
+        for kind in ('track', 'thumb'):
+            for part in ('top', 'body', 'bottom'):
+                p = ePixmap(parent)
+                pix = LoadPixmap(path=str(ART / ('scroll-' + kind + '-' + part + '-' + s + '.png')))
+                if pix is None:
+                    raise RuntimeError('Missing Warder bar art')
+                p.setPixmap(pix)
+                p.setScale(1)
+                alpha = getattr(p, 'setAlphatest', None)
+                if callable(alpha):
+                    alpha(2)
+                p.setZPosition(3 if kind == 'thumb' else 2)
+                p.hide()
+                self.parts.append(p)
+
+    def hide(self):
+        for p in self.parts:
+            p.hide()
+        self.signature = None
+
+    def draw(self, x, y, height, total, page, pos):
+        cap = self.cap
+        w = self.width
+        if total <= page or page <= 0 or height < 2 * cap + 1:
+            self.hide()
+            return
+        thumb = max(2 * cap + 1, min(height, round(height * page / total)))
+        offset = round((height - thumb) * max(0, min(pos, total - page)) / (total - page))
+        sig = (x, y, height, thumb, offset)
+        if sig == self.signature:
+            return
+        for parts, start, h in ((self.parts[:3], y, height), (self.parts[3:], y + offset, thumb)):
+            for p, yy, hh in zip(parts, (start, start + cap, start + h - cap), (cap, h - 2 * cap, cap)):
+                p.move(ePoint(x, yy))
+                p.resize(eSize(w, hh))
+                p.show()
+        self.signature = sig
+
+def native_colors(widget, slider=False):
+    pairs = (('setScrollbarForegroundColor', '#00b89b56'), ('setScrollbarBackgroundColor', '#00211d16'), ('setScrollbarBorderColor', '#00574a30'), ('setForegroundColor', '#00b89b56'), ('setBackgroundColor', '#00211d16'), ('setBorderColor', '#00574a30'))
+    for name, value in pairs[3:] if slider else pairs[:3]:
+        fn = getattr(widget, name, None)
+        if callable(fn):
+            try:
+                fn(parseColor(value))
+            except (TypeError, RuntimeError):
+                pass
+    for name, value in (('setScrollbarRadius', 5), ('setScrollbarBorderWidth', 1), ('setScrollbarWidth', 12)):
+        fn = getattr(widget, name, None)
+        if callable(fn):
+            try:
+                if name == 'setScrollbarRadius':
+                    try:
+                        fn(value, 15)
+                    except TypeError:
+                        fn(value)
+                else:
+                    fn(value)
+            except (TypeError, RuntimeError):
+                pass
+    if slider:
+        fn = getattr(widget, 'setCornerRadius', None)
+        if callable(fn):
+            try:
+                fn(5, 15)
+            except (TypeError, RuntimeError):
+                pass
+
+class ListVisual:
+
+    def __init__(self, component, allow_selection=True):
+        self.component = component
+        self.instance = component.instance
+        self.allow_selection = allow_selection and (not isinstance(component, RoundedMenuList))
+        self.geometry = None
+        self.bar = None
+        native_colors(self.instance)
+        selection_color = getattr(self.instance, 'setBackgroundColorSelected', None)
+        if callable(selection_color):
+            selection_color(parseColor('#00080808'))
+        self.count_supported = callable(getattr(component.l, 'getListSize', None)) or callable(getattr(component.l, 'getList', None))
+        self.count_supported = self.count_supported or isinstance(component, RoundedMenuList) or type(component).__name__ == 'ConfigList' or hasattr(component, '_warder_count')
+        attrs = dict(getattr(component, 'skinAttributes', None) or ())
+        if attrs.get('scrollbarMode') != 'showNever' and self.count_supported and isinstance(component, RoundedMenuList):
+            try:
+                self.bar = RoundedBar(self.instance)
+                self.instance.setScrollbarMode(eListbox.showNever)
+            except (AttributeError, TypeError, RuntimeError):
+                self.bar = None
+        self.refresh()
+
+    def count(self):
+        l = self.component.l
+        for name in ('getListSize', 'getList'):
+            fn = getattr(l, name, None)
+            if callable(fn):
+                v = fn()
+                return v if isinstance(v, int) else len(v)
+        if hasattr(self.component, '_warder_count'):
+            return self.component._warder_count
+        return len(getattr(self.component, 'list', ()))
+
+    def refresh(self):
+        c = self.component
+        i = self.instance
+        if not getattr(c, 'visible', True):
+            if self.bar:
+                self.bar.hide()
+            return
+        if isinstance(c, RoundedMenuList):
+            c.warder_refresh()
+        size = i.size()
+        w, h = (size.width(), size.height())
+        row = i.getItemHeight()
+        if w < 10 or row < 4 or h < row:
+            return
+        margin = round(24 * getDesktop(0).size().width() / 1920)
+        if self.allow_selection and self.count_supported and (self.count() <= max(1, h // row)):
+            margin = 0
+        key = (max(4, w - margin), row)
+        if self.allow_selection and key != self.geometry:
+            setter = getattr(i, 'setSelectionPicture', None)
+            if callable(setter):
+                setter(selection_picture(*key))
+                self.geometry = key
+        if self.bar:
+            page = max(1, h // row)
+            count = self.count()
+            index = max(0, i.getCurrentIndex())
+            top = index // page * page
+            fn = getattr(i, 'getTopIndex', None)
+            if callable(fn):
+                n = fn()
+                if isinstance(n, int) and n >= 0:
+                    top = n
+            else:
+                fn = getattr(i, 'getEntryTop', None)
+                if callable(fn):
+                    top = max(0, index - fn() // row)
+            self.bar.draw(w - self.bar.width - 2, 0, h, count, page, top)
+
+    def hide(self):
+        if self.bar:
+            self.bar.hide()
+
+def slider_of(component):
+    slider = getattr(component, 'slider', None)
+    return slider if slider is not None else getattr(component, 'scrollbar', None)
+
+class RoundedScrollLabel(ScrollLabel):
+
+    def __init__(self, *args, **kwargs):
+        self._warder_bar = None
+        super().__init__(*args, **kwargs)
+
+    def warder_refresh(self):
+        b = slider_of(self)
+        if b is None or self.instance is None:
+            return
+        if self._warder_bar is None:
+            try:
+                self._warder_bar = RoundedBar(self.instance)
+            except (AttributeError, TypeError, RuntimeError):
+                native_colors(b, slider=True)
+                return
+        b.hide()
+        total = getattr(self, 'totalTextHeight', getattr(self, 'TotalTextHeight', 0))
+        page = getattr(self, 'pageHeight', 0)
+        pos = getattr(self, 'currentPosition', getattr(self, 'curPos', 0))
+        if not isinstance(total, (int, float)) or not isinstance(page, (int, float)) or total <= page or (page <= 0):
+            self._warder_bar.hide()
+            return
+        x = b.position().x() + max(0, (b.size().width() - self._warder_bar.width) // 2)
+        self._warder_bar.draw(x, b.position().y(), b.size().height(), total, page, pos)
+
+    def applySkin(self, desktop, parent):
+        result = super().applySkin(desktop, parent)
+        b = slider_of(self)
+        if b is not None:
+            native_colors(b, slider=True)
+        self.warder_refresh()
+        return result
+
+    def updateScrollbar(self, *args, **kwargs):
+        if self._warder_bar is not None:
+            self.warder_refresh()
+        else:
+            return super().updateScrollbar(*args, **kwargs)
+
+    def setText(self, *args, **kwargs):
+        result = super().setText(*args, **kwargs)
+        self.warder_refresh()
+        return result
+
+    def setPos(self, *args, **kwargs):
+        result = super().setPos(*args, **kwargs)
+        self.warder_refresh()
+        return result
+
+    def pageUp(self, *args, **kwargs):
+        result = super().pageUp(*args, **kwargs)
+        self.warder_refresh()
+        return result
+
+    def pageDown(self, *args, **kwargs):
+        result = super().pageDown(*args, **kwargs)
+        self.warder_refresh()
+        return result
+
+    def GUIdelete(self, *args, **kwargs):
+        if self._warder_bar is not None:
+            self._warder_bar.hide()
+            self._warder_bar = None
+        return super().GUIdelete(*args, **kwargs)
+
+class TextVisual:
+
+    def __init__(self, component):
+        self.component = component
+        self.native = slider_of(component)
+        self.bar = RoundedBar(component.instance)
+        old = getattr(component, 'updateScrollbar', None)
+        self.old = old
+        if callable(old):
+
+            def draw(*args, **kwargs):
+                self.refresh()
+            component.updateScrollbar = draw
+        self.refresh()
+
+    def refresh(self):
+        c = self.component
+        b = self.native
+        b.hide()
+        if not getattr(c, 'visible', True):
+            self.bar.hide()
+            return
+        total = getattr(c, 'totalTextHeight', getattr(c, 'TotalTextHeight', 0))
+        page = getattr(c, 'pageHeight', 0)
+        pos = getattr(c, 'currentPosition', getattr(c, 'curPos', 0))
+        if not isinstance(total, (int, float)) or not isinstance(page, (int, float)) or total <= page or (page <= 0):
+            self.bar.hide()
+            return
+        x = b.position().x() + max(0, (b.size().width() - self.bar.width) // 2)
+        self.bar.draw(x, b.position().y(), b.size().height(), total, page, pos)
+
+    def hide(self):
+        self.bar.hide()
+
+    def close(self):
+        if self.old is not None:
+            self.component.updateScrollbar = self.old
+        self.hide()
+
+class ThemeControls:
+
+    def __init__(self, screen):
+        self.screen = screen
+        self.controls = []
+        self.timer = eTimer()
+        self.closed = False
+        self._decor_state = {}
+        self.footer = getattr(screen, '_warder_footer_lines', ())
+        self.live = getattr(screen, '_warder_live_frame_key', None)
+        signal = getattr(self.timer, 'timeout', None)
+        if hasattr(signal, 'connect'):
+            self.connection = signal.connect(self.refresh)
+        elif hasattr(signal, 'get'):
+            signal.get().append(self.refresh)
+        else:
+            self.timer.callback.append(self.refresh)
+        for name, c in list(screen.items()):
+            instance = getattr(c, 'instance', None)
+            if instance is None:
+                continue
+            try:
+                if isinstance(instance, eListbox):
+                    allow = not (type(screen).__name__ == 'BackupPassword' or name.endswith('log_info'))
+                    self.controls.append(ListVisual(c, allow))
+                elif isinstance(c, RoundedScrollLabel):
+                    c.warder_refresh()
+                elif slider_of(c) is not None and hasattr(c, 'pageHeight') and hasattr(c, 'pageDown'):
+                    self.controls.append(TextVisual(c))
+            except (AttributeError, TypeError, RuntimeError, ValueError, OSError):
+                native = slider_of(c)
+                native_colors(native if native is not None else instance, slider=native is not None)
+        screen.onShown.append(self.start)
+        screen.onHide.append(self.stop)
+        screen.onClose.append(self.close)
+        self.start()
+
+    def start(self):
+        if not self.closed and (self.controls or self.footer or self.live):
+            self.refresh()
+            self.timer.start(150, False)
+
+    def refresh(self):
+        if self.closed:
+            return
+        for key, label in self.footer:
+            try:
+                target = self.screen[label]
+                get = getattr(target, 'getText', None)
+                value = get() if callable(get) else getattr(target, 'text', '')
+                self._decoration(key, getattr(target, 'visible', True) and bool(str(value).strip()))
+            except (AttributeError, RuntimeError, KeyError):
+                pass
+        if self.live:
+            right = getattr(self.screen, '_rightpane', None)
+            ecm = getattr(self.screen, '_inline_ecm', None)
+            self._decoration(self.live, not getattr(right, 'active', False) and (not getattr(ecm, 'active', False)))
+        for c in self.controls:
+            try:
+                c.refresh()
+            except (AttributeError, TypeError, RuntimeError, ValueError, OSError):
+                pass
+
+    def _decoration(self, key, visible):
+        if self._decor_state.get(key) == visible:
+            return
+        self._decor_state[key] = visible
+        widget = self.screen[key]
+        (widget.show if visible else widget.hide)()
+
+    def stop(self):
+        self._decor_state.clear()
+        self.timer.stop()
+        for c in self.controls:
+            try:
+                c.hide()
+            except RuntimeError:
+                pass
+
+    def close(self):
+        self.closed = True
+        self.stop()
+        for c in self.controls:
+            if isinstance(c, TextVisual):
+                c.close()
+        self.controls.clear()

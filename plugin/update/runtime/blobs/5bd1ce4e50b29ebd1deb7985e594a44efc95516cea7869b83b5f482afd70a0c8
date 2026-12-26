@@ -1,0 +1,7 @@
+"""Open ECM information through the receiver's existing Extensions menu."""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+
+def open_ecm(session, servicelist=None, **kwargs):
+    from .plugin import ECMInfo
+    session.open(ECMInfo)

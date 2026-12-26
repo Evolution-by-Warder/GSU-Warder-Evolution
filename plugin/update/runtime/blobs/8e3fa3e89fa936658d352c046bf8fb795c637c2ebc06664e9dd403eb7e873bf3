@@ -1,0 +1,217 @@
+"""Manage GSU rows in the image's root crontab without replacing the shared table."""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+from contextlib import contextmanager
+from hashlib import sha256
+from pathlib import Path
+from collections import namedtuple
+import fcntl
+import os
+import re
+import signal
+import stat
+IMAGES = {'openatv', 'openpli', 'openvix', 'openhdf', 'openbh'}
+LIMIT = 1024 * 1024
+WIDTH = 768
+PREFIX = b'# GSU-Warder cron v1 '
+HEADER = re.compile(re.escape(PREFIX) + b'([0-9a-f]{32}) ([0-9a-f]{64})\\n')
+HEADER_SIZE = len(PREFIX) + 32 + 1 + 64 + 1
+EMPTY = b'# GSU-Warder vacant v1'.ljust(HEADER_SIZE - 1) + b'\n' + b'#'.ljust(WIDTH) + b'\n'
+BOUNDS = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 6))
+
+class Conflict(ValueError):
+    """Editing would overwrite another change, or the table needs inspection."""
+Job = namedtuple('Job', 'ident schedule command enabled')
+
+def system_spool(root=Path('/')):
+    paths = (root / 'var/spool/cron/crontabs', root / 'etc/cron/crontabs')
+    locations = {p.resolve() for p in paths if p.is_dir()}
+    if len(locations) != 1:
+        raise Conflict()
+    return locations.pop()
+
+def supported(root=Path('/')):
+    for name, field in (('usr/lib/enigma.info', 'distro'), ('etc/image-version', 'distro'), ('etc/os-release', 'id')):
+        try:
+            lines = (root / name).read_text(errors='replace').splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            key, sep, value = line.partition('=')
+            if sep and key.strip().lower() == field:
+                try:
+                    system_spool(root)
+                except (Conflict, OSError, RuntimeError):
+                    return False
+                return value.strip().strip('"\'').lower() in IMAGES and os.access(root / 'usr/bin/crontab', os.X_OK) and os.access(root / 'usr/sbin/crond', os.X_OK)
+    return False
+
+def validated(schedule, command):
+    if not isinstance(schedule, str) or not isinstance(command, str):
+        raise ValueError()
+    if any((ord(c) < 32 or ord(c) == 127 for c in schedule + command)):
+        raise ValueError()
+    fields = schedule.split()
+    if len(fields) != 5 or not command.strip() or command != command.strip():
+        raise ValueError()
+    for field, (lo, hi) in zip(fields, BOUNDS):
+        for part in field.split(','):
+            item = re.fullmatch('(\\*|[0-9]{1,2}(?:-[0-9]{1,2})?)(?:/([0-9]{1,2}))?', part)
+            if not item:
+                raise ValueError()
+            base, step = item.groups()
+            if step and (not 1 <= int(step) <= hi - lo + 1 or (base != '*' and '-' not in base)):
+                raise ValueError()
+            if base != '*':
+                ends = [int(n) for n in base.split('-')]
+                if not lo <= ends[0] <= ends[-1] <= hi:
+                    raise ValueError()
+    schedule = ' '.join(fields)
+    raw = (schedule + ' ' + command).encode()
+    if len(raw) >= WIDTH:
+        raise ValueError()
+    return (schedule, raw)
+
+def record(job):
+    _, raw = validated(job.schedule, job.command)
+    if not re.fullmatch('[0-9a-f]{32}', job.ident):
+        raise ValueError()
+    key = job.ident.encode()
+    header = PREFIX + key + b' ' + sha256(key + b'\x00' + raw).hexdigest().encode() + b'\n'
+    flag = b' ' if job.enabled else b'#'
+    return header + flag + raw.rjust(WIDTH - 1) + b'\n'
+
+def scan(data):
+    if len(data) > LIMIT:
+        raise Conflict()
+    jobs, free, ambiguous = ({}, [], set())
+    pos = 0
+    while pos < len(data):
+        end = data.find(b'\n', pos)
+        if end < 0:
+            break
+        line = data[pos:end + 1]
+        if data.startswith(EMPTY, pos):
+            free.append(pos)
+            pos += len(EMPTY)
+            continue
+        match = HEADER.fullmatch(line)
+        if match:
+            ident = match[1].decode()
+            body = data[end + 1:end + WIDTH + 2]
+            try:
+                fields = body[1:-1].lstrip(b' ').decode('utf-8').split(' ', 5)
+                job = Job(ident, ' '.join(fields[:5]), fields[5], body[:1] == b' ')
+                if record(job) != line + body or ident in jobs or ident in ambiguous:
+                    raise Conflict()
+            except (UnicodeError, IndexError, ValueError):
+                ambiguous.add(ident)
+                jobs.pop(ident, None)
+            else:
+                jobs[ident] = (pos, job)
+                pos += len(line) + len(body)
+                continue
+        pos = end + 1
+    return (jobs, free)
+
+def _regular(fd):
+    info = os.fstat(fd)
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_nlink != 1 or info.st_mode & 18:
+        raise Conflict()
+    return info
+
+def _read(fd):
+    info = _regular(fd)
+    data = os.pread(fd, LIMIT + 1, 0)
+    if len(data) != info.st_size or len(data) > LIMIT:
+        raise Conflict()
+    return data
+
+def list_jobs(spool=None):
+    if spool is None:
+        spool = system_spool()
+    try:
+        fd = os.open(spool / 'root', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        if spool.is_dir():
+            return []
+        raise
+    try:
+        return [item[1] for item in scan(_read(fd))[0].values()]
+    finally:
+        os.close(fd)
+
+@contextmanager
+def _writer(directory, create):
+    flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+    try:
+        fd = os.open('root', flags, dir_fd=directory)
+    except FileNotFoundError:
+        if not create:
+            raise Conflict()
+        fd = os.open('root', flags | os.O_CREAT | os.O_EXCL, 384, dir_fd=directory)
+    try:
+        _regular(fd)
+        fcntl.fcntl(fd, fcntl.F_SETSIG, signal.SIGURG)
+        fcntl.fcntl(fd, fcntl.F_SETLEASE, fcntl.F_WRLCK)
+        yield fd
+    finally:
+        os.close(fd)
+
+def _write(fd, data, offset):
+    if os.pwrite(fd, data, offset) != len(data):
+        raise OSError('short crontab write')
+    os.fsync(fd)
+
+def save(previous, schedule=None, command=None, enabled=True, spool=None):
+    """previous is the exact displayed row. A missing schedule removes that row."""
+    if spool is None:
+        spool = system_spool()
+    new = None
+    if schedule is not None:
+        normalized, _ = validated(schedule, command)
+        new = Job(previous.ident if previous else os.urandom(16).hex(), normalized, command, enabled)
+    elif previous is None:
+        raise ValueError()
+    directory = os.open(spool, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        info = os.fstat(directory)
+        if info.st_uid != os.geteuid() or info.st_mode & 2:
+            raise Conflict()
+        fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with _writer(directory, previous is None) as fd:
+            data = _read(fd)
+            jobs, free = scan(data)
+            if previous:
+                if jobs.get(previous.ident, (None, None))[1] != previous:
+                    raise Conflict()
+                pos = jobs[previous.ident][0]
+            else:
+                if PREFIX + new.ident.encode() + b' ' in data or (data and (not data.endswith(b'\n'))):
+                    raise Conflict()
+                pos = free[0] if free else len(data)
+                if pos + len(EMPTY) > LIMIT:
+                    raise Conflict()
+            if previous and previous.enabled:
+                _write(fd, b'#', pos + HEADER_SIZE)
+            staged = record(new._replace(enabled=False)) if new else EMPTY
+            _write(fd, staged, pos)
+            if new and new.enabled:
+                _write(fd, b' ', pos + HEADER_SIZE)
+            expected = record(new) if new else EMPTY
+            if os.pread(fd, len(expected), pos) != expected or not os.path.samestat(os.fstat(fd), os.stat('root', dir_fd=directory, follow_symlinks=False)):
+                raise Conflict()
+        if os.path.basename(os.path.realpath('/usr/sbin/crond')).startswith('busybox'):
+            notify = os.open('cron.update', os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 384, dir_fd=directory)
+            try:
+                _regular(notify)
+                if os.write(notify, b'root\n') != 5:
+                    raise OSError('short notification')
+                os.fsync(notify)
+            finally:
+                os.close(notify)
+        os.utime(directory, None)
+        os.fsync(directory)
+        return new
+    finally:
+        os.close(directory)

@@ -1,0 +1,599 @@
+"""Native GSU speed measurement screen. Twisted workers never touch widgets."""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+from datetime import datetime
+from functools import lru_cache
+import json
+from math import isfinite, cos, radians, sin
+from pathlib import Path
+from queue import Empty, SimpleQueue
+from threading import Event
+from xml.etree import ElementTree as ET
+from Components.ActionMap import ActionMap
+from Components.Label import Label
+from Components.Pixmap import Pixmap
+from Screens.ChoiceBox import ChoiceBox
+from twisted.internet.threads import deferToThread
+from . import warder_dashboard as dashboard
+from . import warder_main as style
+from .i18n import for_api, language
+from .warder_screen import Screen
+from .warder_dialog import ChoiceDialog, InformationDialog, choose, show_info
+from .warder_speedtest import Client, SpeedError, Store, interface, reason, server_label
+from .warder_speedtest_directory import manual_directory, measurement_row
+ART = Path(style.BACKGROUND).parent / 'speedtest'
+STEPS = 160
+PHASES = ('DOWNLOAD', 'UPLOAD')
+COLORS = ('#003de0f2', '#0064eca3')
+DIAL_SIZE = 496
+SCALE_MAX = 2500
+SCALE_TICKS = tuple(range(0, SCALE_MAX + 1, 500))
+INFO_CARDS = (('ping', 112, 356), ('jitter', 486, 356), ('interface', 860, 452), ('status', 1330, 476))
+INFO_TOP, INFO_HEIGHT = (860, 100)
+
+def speed_skin(width, height):
+    root = ET.fromstring(dashboard.skin(width, height, 'detail'))
+    for child in list(root):
+        if child.get('name') in ('report_status', 'body', 'file_info', 'report_body', 'report'):
+            root.remove(child)
+        elif child.tag == 'eLabel' and child.get('position') == '%d,%d' % (round(92 * width / 1920), round(286 * height / 1080)) and (int(child.get('size', '0,0').split(',')[0]) == round(1734 * width / 1920)):
+            root.remove(child)
+
+    def item(tag, x, y, w, h, **attrs):
+        return ET.SubElement(root, tag, position='%d,%d' % (round(x * width / 1920), round(y * height / 1080)), size='%d,%d' % (round(w * width / 1920), round(h * height / 1080)), **attrs)
+
+    def label(name, x, y, w, h, font, color, align='left'):
+        item('widget', x, y, w, h, name=name, font='Regular;%d' % round(font * height / 1080), foregroundColor=color, backgroundColor=style.PANEL, transparent='1', zPosition='6', halign=align, valign='center', noWrap='1')
+
+    def panel(x, y, w, h):
+        item('eLabel', x, y, w, h, backgroundColor='#002b465b', zPosition='1')
+        item('eLabel', x + 1, y + 1, w - 2, h - 2, backgroundColor='#000d1d2c', zPosition='2')
+    panel(112, 278, 668, 76)
+    label('automatic', 123, 292, 306, 48, 28, '#00e5f5ff', 'center')
+    label('manual', 448, 292, 308, 48, 28, '#00e5f5ff', 'center')
+    item('eLabel', 438, 297, 1, 38, backgroundColor='#00314b65', zPosition='3')
+    panel(798, 278, 1008, 76)
+    label('server', 820, 283, 956, 35, 29, '#00eef8ff')
+    label('location', 820, 316, 956, 31, 22, '#009fbdd0')
+    for index, (phase, color) in enumerate(zip(PHASES, COLORS)):
+        cx = 522 + index * 876
+        filename = phase.lower()
+        panel(cx - 410, 360, 820, 492)
+        left, top = (cx - DIAL_SIZE // 2, 358)
+        item('ePixmap', left, top, DIAL_SIZE, DIAL_SIZE, pixmap=str(ART / (filename + '-face.png')), scale='1', alphaTest='blend', zPosition='3')
+        item('widget', left, top, DIAL_SIZE, DIAL_SIZE, name=phase + '_arc', scale='1', alphaTest='blend', zPosition='4')
+        for tick in range(len(SCALE_TICKS)):
+            angle = radians(135 + 270 * tick / (len(SCALE_TICKS) - 1))
+            radius = 133 if tick in (1, 4) else 143
+            x, y = (cx + radius * cos(angle), top + DIAL_SIZE / 2 + radius * sin(angle))
+            if tick in (1, 4):
+                y -= 13
+            label(phase + '_tick%d' % tick, x - 53, y - 18, 106, 36, 26, '#00d7edf7', 'center')
+        label(phase, cx - 150, 518, 300, 41, 28, color, 'center')
+        label(phase + '_value', cx - 155, 589, 310, 94, 70, color, 'center')
+        label(phase + '_units', cx - 110, 690, 220, 37, 24, '#00c6dce9', 'center')
+    for key, x, card_width in INFO_CARDS:
+        panel(x, INFO_TOP, card_width, INFO_HEIGHT)
+        label(key + '_label', x + 22, INFO_TOP + 9, card_width - 44, 32, 23, '#009fbdd0')
+        label(key, x + 22, INFO_TOP + 46, card_width - 44, 44, 33 if key in ('ping', 'jitter') else 27, '#00eef8ff')
+    label('time', 1290, 205, 500, 25, 19, '#009fbdd0', 'right')
+    return ET.tostring(root, encoding='unicode')
+
+@lru_cache(maxsize=1)
+def countries_by_language():
+    path = Path(__file__).parent / 'locale/speedtest-countries.json'
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+class SpeedTestScreen(Screen):
+
+    def __init__(self, session, api):
+        self.api = api
+        self.skin = speed_skin(*dashboard.dimensions(api))
+        Screen.__init__(self, session)
+        dashboard.install_header(self, api)
+        self.store = Store()
+        self.state = self.store.read()
+        self.rows = {}
+        self.token = None
+        self.closed = False
+        self.result = None
+        self.error_detail = ''
+        self.events = SimpleQueue()
+        self.timer = api['eTimer']()
+        signal = getattr(self.timer, 'timeout', None)
+        if hasattr(signal, 'connect'):
+            self.timer_connection = signal.connect(self.drain)
+        elif hasattr(signal, 'get'):
+            signal.get().append(self.drain)
+        else:
+            self.timer.callback.append(self.drain)
+        for key in ('heading', 'automatic', 'manual', 'server', 'location', 'ping', 'jitter', 'interface', 'time', 'status', 'red', 'green', 'yellow', 'blue'):
+            self[key] = Label('')
+        captions = {'ping': 'Ping', 'jitter': 'Jitter', 'interface': 'Network interfaces', 'status': 'Status'}
+        for key, caption in captions.items():
+            self[key + '_label'] = Label(self.tr(caption))
+        self.frames = {}
+        for phase in PHASES:
+            self[phase] = Label(phase)
+            self[phase + '_value'] = Label('—')
+            self[phase + '_units'] = Label('Mbit/s')
+            self[phase + '_arc'] = Pixmap()
+            for index, tick in enumerate(SCALE_TICKS):
+                self[phase + '_tick%d' % index] = Label(str(tick))
+            self.metric(phase, None)
+        self['ping'].setText('—')
+        self['jitter'].setText('—')
+        self['actions'] = ActionMap(['WizardActions', 'ColorActions', 'SetupActions', 'DirectionActions'], {'red': self.close, 'cancel': self.close, 'back': self.close, 'green': self.start_stop, 'yellow': self.select_server, 'blue': self.history, 'ok': self.confirm, 'left': self.select_mode, 'right': self.select_mode, 'up': self.select_mode, 'down': self.select_mode}, -2)
+        self.onClose.append(self.shutdown)
+        self.onLayoutFinish.append(self.render)
+        self['heading'].setText(self.tr('Internet speed test'))
+        self['red'].setText(self.tr('Back'))
+        self['yellow'].setText(self.tr('Speed test: Server'))
+        self['blue'].setText(self.tr('Speed test: History'))
+
+    def tr(self, value):
+        translated = for_api(self.api, value)
+        return translated.removeprefix('Speed test: ') if translated == value else translated
+
+    def shutdown(self):
+        self.closed = True
+        self.timer.stop()
+        if self.token is not None:
+            self.token.set()
+
+    def save(self):
+        try:
+            self.store.write(self.state)
+        except OSError:
+            self.show_error(self.tr('Cannot save speed test data'))
+
+    def render(self):
+        manual = self.state.get('mode') == 'manual'
+        self['automatic'].setText(('○  ' if manual else '●  ') + self.tr('Speed test: Automatic'))
+        self['manual'].setText(('●  ' if manual else '○  ') + self.tr('Speed test: Manual'))
+        label = self.result['server'] if self.result else self.state.get('server_label') if manual else None
+        self.show_server(label)
+        for phase in PHASES:
+            if self.frames[phase] == 0:
+                self.paint_arc(phase)
+        if not self['status'].getText():
+            self['status'].setText(self.tr('Ready'))
+        self['interface'].setText(self.result['interface'] if self.result else interface())
+        self['green'].setText(self.tr('Speed test: Stop') if self.token is not None else self.tr('Speed test: Start'))
+
+    def country_name(self, country, code=''):
+        catalog = countries_by_language()
+        en = catalog.get('en', {})
+        aliases = {'Czech Republic': 'CZ', 'Slovak Republic': 'SK', 'United States of America': 'US'}
+        code = str(code).upper()
+        if code not in en:
+            code = aliases.get(country) or next((k for k, v in en.items() if v == country), None)
+        config = self.api.get('config')
+        locale = language(getattr(getattr(getattr(config, 'osd', None), 'language', None), 'value', 'en'))
+        return catalog.get(locale, {}).get(code) or country or en.get(code, '—')
+
+    def reset_measurement(self):
+        self.result = None
+        self.error_detail = ''
+        for phase in PHASES:
+            self.metric(phase, None)
+        for key in ('ping', 'jitter'):
+            self[key].setText('—')
+        self['time'].setText('')
+
+    def show_server(self, label):
+        parts = (label or '').split(' · ')
+        if len(parts) >= 3 and parts[-1].startswith('#'):
+            self['server'].setText(parts[0] + '  ' + parts[-1])
+            self['location'].setText(' · '.join(parts[1:-2] + [self.country_name(parts[-2])]) or '—')
+        else:
+            self['server'].setText(label or self.tr('Speed test: Server'))
+            self['location'].setText('—')
+
+    def confirm(self):
+        if self.token is None and self.error_detail:
+            show_info(self.session, self.api, self.error_detail, self.tr('Internet speed test'))
+        else:
+            self.select_mode()
+
+    def inline_failure(self, detail):
+        self.error_detail = detail or self.tr('Speed test unavailable')
+        self['server'].setText(self.tr('Speed test unavailable'))
+        code = next((str(n) for n in (62, 10, 20, 21, 23) if 'TLS ' + str(n) + ' ' in self.error_detail), None)
+        self['location'].setText('TLS ' + code + ' · OK' if code else 'OK')
+        self['status'].setText('!')
+
+    def select_mode(self):
+        if self.token is not None:
+            return
+        self.session.openWithCallback(self.save_mode, ChoiceBox, title=self.tr('Internet speed test'), list=[(self.tr('Speed test: Automatic'), 'auto'), (self.tr('Speed test: Manual'), 'manual')])
+
+    def save_mode(self, choice):
+        if choice and (not self.closed):
+            if self.state.get('mode', 'auto') != choice[1]:
+                self.reset_measurement()
+                self['status'].setText(self.tr('Ready'))
+            self.state['mode'] = choice[1]
+            self.save()
+            self.render()
+
+    def start_stop(self):
+        if self.token is not None:
+            self.token.set()
+            self.reset_measurement()
+            self.render()
+            self['status'].setText(self.tr('Speed test: Cancelled'))
+            return
+        selected = self.state.get('server_id') if self.state.get('mode') == 'manual' else None
+        if self.state.get('mode') == 'manual' and (not selected):
+            self.show_error(self.tr('Select a measurement server'))
+            return
+        self.reset_measurement()
+        self.run(True, selected)
+
+    def select_server(self):
+        if self.token is None:
+            if self.rows:
+                self.countries()
+            else:
+                self.run(False, None)
+
+    def run(self, measure, selected):
+        from . import warder_hot_runtime as _runtime
+        if _runtime.busy():
+            self.show_error(self.tr('Update failed.'))
+            return
+        token = self.token = Event()
+        queue = self.events = SimpleQueue()
+        self.render()
+        self.timer.start(250)
+        self['status'].setText(self.tr('Loading…'))
+        cached = self.rows
+        from_directory = self.state.get('server_source') == 'LinuxSpeedTest'
+
+        def work():
+            if not measure:
+                return (manual_directory(token), None)
+            client = Client(token, lambda phase, value: queue.put((phase, value)))
+            if selected and (selected in cached or from_directory):
+                directory = cached or manual_directory(token)
+                if selected not in directory:
+                    raise SpeedError('Server no longer listed: #' + selected)
+                row = measurement_row(directory[selected], client.config['ignore_servers'], token)
+                return (None, client.measure({selected: row}, selected))
+            rows = client.catalogue()
+            if selected and selected not in rows:
+                directory = manual_directory(token)
+                if selected in directory:
+                    rows = {selected: measurement_row(directory[selected], client.config['ignore_servers'], token)}
+            return (None, client.measure(rows, selected))
+        if not _runtime.begin_operation():
+            self.finished(None, measure, RuntimeError('Update in progress'))
+            return
+        from threading import Lock
+        release_lock = Lock()
+        released = [False]
+
+        def release():
+            with release_lock:
+                if not released[0]:
+                    released[0] = True
+                    _runtime.end_operation()
+
+        def guarded_work():
+            try:
+                return work()
+            finally:
+                release()
+        try:
+            deferToThread(guarded_work).addCallbacks(lambda result: self.finished(result, measure), lambda failure: self.finished(None, measure, failure.value))
+        except Exception as error:
+            release()
+            self.finished(None, measure, error)
+
+    def metric(self, phase, value):
+        valid = value is not None and isfinite(value) and (value >= 0)
+        gigabits = valid and value >= 10000
+        self[phase + '_value'].setText(('%.3f' % (value / 1000) if gigabits else '%.2f' % value) if valid else '—')
+        self[phase + '_units'].setText('Gbit/s' if gigabits else 'Mbit/s')
+        frame = round(STEPS * min(value, SCALE_MAX) / SCALE_MAX) if valid else 0
+        if frame == self.frames.get(phase):
+            return
+        self.frames[phase] = frame
+        self.paint_arc(phase)
+
+    def paint_arc(self, phase):
+        frame = self.frames[phase]
+        sprite = self[phase + '_arc']
+        if not frame and self.token is not None and (not self.token.is_set()):
+            sprite.hide()
+        elif sprite.instance is not None:
+            name = '%s-%02d.png' % (phase.lower(), frame) if frame else phase.lower() + '-idle.png'
+            bitmap = self.api['LoadPixmap'](path=str(ART / name), cached=not frame)
+            if bitmap is not None:
+                sprite.instance.setPixmap(bitmap)
+                sprite.show()
+            else:
+                sprite.hide()
+
+    def drain(self):
+        if self.closed or self.token is None or self.token.is_set():
+            return
+        while True:
+            try:
+                phase, value = self.events.get_nowait()
+            except Empty:
+                break
+            if phase == 'SERVER':
+                self.show_server(server_label(value))
+            elif phase in ('DOWNLOAD', 'UPLOAD'):
+                self['status'].setText(phase)
+                self.metric(phase, value)
+            elif phase == 'PING':
+                self['status'].setText('Ping')
+
+    def show_error(self, detail):
+        self['status'].setText('!')
+        message = self.tr('Speed test unavailable')
+        if detail:
+            message += '\n\n' + detail
+        show_info(self.session, self.api, message, self.tr('Internet speed test'))
+
+    def finished(self, result, measure, error=None):
+        if self.closed:
+            return
+        self.drain()
+        cancelled = self.token.is_set()
+        self.token = None
+        self.timer.stop()
+        self['green'].setText(self.tr('Speed test: Start'))
+        for phase in PHASES:
+            if self.frames[phase] == 0:
+                self.paint_arc(phase)
+        if cancelled:
+            if measure:
+                self.reset_measurement()
+                self.render()
+            self['status'].setText(self.tr('Speed test: Cancelled'))
+            return
+        if result is None:
+            detail = reason(error) if error is not None else ''
+            if measure:
+                self.reset_measurement()
+                self.render()
+                self.inline_failure(detail)
+            else:
+                self.show_error(detail)
+            return
+        rows, row = result
+        self['status'].setText(self.tr('Ready'))
+        if not measure:
+            self.rows = rows
+            self.countries()
+            return
+        self.result = row
+        self.show_server(row['server'])
+        self['interface'].setText(row['interface'])
+        self['ping'].setText('%.1f ms' % row['ping'])
+        self['jitter'].setText('%.1f ms' % row['jitter'])
+        self['time'].setText(datetime.fromtimestamp(row['time']).strftime('%x %X'))
+        for phase in ('DOWNLOAD', 'UPLOAD'):
+            self.metric(phase, row[phase.lower()])
+        if row.get('upload') is None:
+            self.inline_failure('UPLOAD · ' + row.get('upload_error', ''))
+            return
+        history = self.state.get('history', [])
+        self.state['history'] = [row] + (history[:24] if isinstance(history, list) else [])
+        self.save()
+
+    def countries(self):
+        groups = {}
+        for row in self.rows.values():
+            country, code = (row.get('country', ''), row.get('cc', ''))
+            if (country or code) and (country, code) not in groups:
+                groups[country, code] = self.country_name(country, code)
+        choices = sorted(((value, key) for key, value in groups.items()), key=lambda item: item[0].casefold())
+        choose(self.session, self.api, self.choose_server, self.tr('Speed test: Country'), ([(self.tr('Speed test: All'), None)] if len(self.rows) <= 200 else []) + choices)
+
+    def choose_server(self, choice):
+        if not choice or self.closed:
+            return
+        rows = [r for r in self.rows.values() if choice[1] is None or (r.get('country', ''), r.get('cc', '')) == choice[1]]
+        if len(rows) > 200:
+            cities = sorted({r['name'] for r in rows}, key=str.casefold)
+            choose(self.session, self.api, lambda city: self.server_options([r for r in rows if r['name'] == city[1]]) if city else None, self.tr('Select a measurement server'), [(city, city) for city in cities])
+            return
+        self.server_options(rows)
+
+    def server_options(self, rows):
+        rows.sort(key=lambda r: (r['name'].casefold(), r['sponsor'].casefold(), int(r['id'])))
+        options = [(' · '.join(filter(None, ('#' + r['id'], r['sponsor'], r['name']))), r['id']) for r in rows]
+        choose(self.session, self.api, self.select_server_choice, self.tr('Select a measurement server'), options)
+
+    def select_server_choice(self, choice):
+        if not choice or self.closed or choice[1] not in self.rows:
+            return
+        row = self.rows[choice[1]]
+        self.save_server((server_label(row), row['id']))
+
+    def save_server(self, choice):
+        if choice and (not self.closed):
+            if self.state.get('mode') != 'manual' or self.state.get('server_id') != choice[1]:
+                self.reset_measurement()
+                self['status'].setText(self.tr('Ready'))
+            self.state.update(mode='manual', server_label=choice[0], server_id=choice[1], server_source='LinuxSpeedTest')
+            self.save()
+            self.render()
+
+    def history_server_label(self, row):
+        label = str(row['server'])
+        parts = label.rsplit(' · ', 3)
+        if len(parts) == 4 and parts[-1].startswith('#') and parts[-1][1:].isdigit():
+            parts[-2] = self.country_name(parts[-2])
+        return ' · '.join(parts)
+
+    def history(self):
+        if not self.closed:
+            self.session.open(HistoryDialog, self)
+
+    def measurement_history(self):
+        history = self.state.get('history')
+        return history if isinstance(history, list) else []
+
+    def commit_history(self, records):
+        if self.closed:
+            return False
+        try:
+            self.store.write(dict(self.state, history=records))
+        except (OSError, ValueError):
+            show_info(self.session, self.api, self.tr('Cannot save speed test data'), self.tr('Speed test: History'))
+            return False
+        self.state['history'] = records
+        return True
+
+    def history_entries(self):
+        options = []
+        for r in self.measurement_history():
+            try:
+                stamp = datetime.fromtimestamp(r['time']).strftime('%x %X')
+                label = '%s · ↓ %.2f / ↑ %.2f Mbit/s' % (stamp, r['download'], r['upload'])
+                detail = '\n'.join((stamp, self.history_server_label(r), str(r['interface']), 'DOWNLOAD %.2f Mbit/s' % r['download'], 'UPLOAD %.2f Mbit/s' % r['upload'], 'Ping %.1f ms' % r['ping'], 'Jitter %.1f ms' % r['jitter']))
+                options.append((label, (r, detail)))
+            except (TypeError, KeyError, ValueError, OSError, OverflowError):
+                continue
+        return options
+
+class HistoryDialog(ChoiceDialog):
+
+    def __init__(self, session, owner):
+        self.owner = owner
+        self.history_title = owner.tr('Speed test: History')
+        options = self.options()
+        super().__init__(session, owner.api, self.history_title, options)
+        self.set_detail_caption(options)
+        self['yellow'].setText(owner.tr('Speed test: Delete'))
+        self['blue'].setText(owner.tr('Speed test: Clear all'))
+        self['actions'] = owner.api['ActionMap'](['ColorActions', 'SetupActions', 'DirectionActions'], {'red': self.cancel, 'cancel': self.cancel, 'back': self.cancel, 'green': self.select, 'ok': self.select, 'yellow': self.delete_selected, 'blue': self.ask_clear, 'up': self['choices'].up, 'down': self['choices'].down}, -2)
+
+    def options(self):
+        return self.owner.history_entries() or [(self.owner.tr('No measurements'), None)]
+
+    def selection(self):
+        row = self['choices'].getCurrent()
+        return row[0][1] if row else None
+
+    def select(self):
+        selected = self.selection()
+        if selected is not None:
+            self.session.openWithCallback(self.compare, HistoryDetailDialog, self.owner, selected, len(self.other_entries(selected[0])) > 0)
+
+    def other_entries(self, first):
+        return [(label, payload[0]) for label, payload in self.owner.history_entries() if payload[0] is not first]
+
+    def compare(self, first=None):
+        if first is None or self.owner.closed:
+            return
+        if not any((record is first for record in self.owner.measurement_history())):
+            return
+        options = self.other_entries(first)
+        if options:
+            choose(self.session, self.owner.api, lambda choice: self.show_comparison(first, choice), self.owner.tr('Choose the second measurement'), options)
+
+    def show_comparison(self, first, choice):
+        if not choice or self.owner.closed:
+            return
+        second = choice[1]
+        records = self.owner.measurement_history()
+        if first is not second and any((record is first for record in records)) and any((record is second for record in records)):
+            show_info(self.session, self.owner.api, self.comparison_text(first, second), self.owner.tr('Compare'))
+
+    @staticmethod
+    def server_id(record):
+        label = record.get('server')
+        if not isinstance(label, str):
+            return None
+        parts = label.rsplit(' · ', 1)
+        if len(parts) != 2 or not parts[0].strip() or (not parts[1].startswith('#')):
+            return None
+        ident = parts[1][1:]
+        if not ident or len(ident) > 16 or (not ident.isascii()) or (not ident.isdecimal()):
+            return None
+        number = int(ident)
+        return number or None
+
+    def comparison_text(self, first, second):
+        tr = self.owner.tr
+        lines = []
+        left, right = (self.server_id(first), self.server_id(second))
+        if left is None or right is None:
+            lines += [tr('Server identity is unknown. Results are not directly comparable.'), '']
+        elif left != right:
+            lines += [tr('Different servers. Results are not directly comparable.'), '']
+        for title, record in ((tr('First measurement'), first), (tr('Second measurement'), second)):
+            stamp = datetime.fromtimestamp(record['time']).strftime('%x %X')
+            lines += [title + ': ' + stamp, self.owner.history_server_label(record), str(record['interface']), '']
+        lines.append(tr('Difference: second minus first'))
+        for label, key, unit, digits in (('Download', 'download', 'Mbit/s', 2), ('Upload', 'upload', 'Mbit/s', 2), ('Ping', 'ping', 'ms', 1)):
+            a, b = (first[key], second[key])
+            if not (isfinite(a) and isfinite(b) and (a >= 0) and (b >= 0)):
+                lines.append('%s: —' % tr(label))
+                continue
+            delta = round(b - a, digits)
+            difference = format(delta, '+.%df' % digits) if delta else format(0, '.%df' % digits)
+            lines.append('%s: %.*f → %.*f %s  (%s %s)' % (tr(label), digits, a, digits, b, unit, difference, unit))
+        return '\n'.join(lines)
+
+    def refresh_options(self):
+        options = self.options()
+        self.set_options(options)
+        self.set_detail_caption(options)
+
+    def set_detail_caption(self, options):
+        self['green'].setText(self.owner.tr('Speed test: Detail / compare' if len(options) > 1 else 'Speed test: Detail'))
+
+    def delete_selected(self):
+        selected = self.selection()
+        if selected is None:
+            return
+        history = self.owner.measurement_history()
+        for index, record in enumerate(history):
+            if record is selected[0]:
+                if self.owner.commit_history(history[:index] + history[index + 1:]):
+                    self.refresh_options()
+                return
+        self.refresh_options()
+
+    def ask_clear(self):
+        if self.owner.measurement_history():
+            self.session.openWithCallback(self.clear_history, HistoryClearDialog, self.owner)
+
+    def clear_history(self, confirmed=None):
+        if confirmed is True and self.owner.commit_history([]):
+            self.refresh_options()
+
+class HistoryDetailDialog(InformationDialog):
+
+    def close(self, *args):
+        return super().close(args[0] if args else None)
+
+    def __init__(self, session, owner, selected, can_compare):
+        super().__init__(session, owner.api, selected[1], owner.tr('Speed test: History'))
+        if can_compare:
+            self['green'].setText(owner.tr('Compare'))
+            label = self['file_info']
+            self['actions'] = owner.api['ActionMap'](['ColorActions', 'SetupActions', 'DirectionActions'], {'red': self.close, 'cancel': self.close, 'back': self.close, 'ok': self.close, 'green': lambda: self.close(selected[0]), 'up': label.pageUp, 'down': label.pageDown, 'left': label.pageUp, 'right': label.pageDown}, -2)
+
+class HistoryClearDialog(InformationDialog):
+
+    def __init__(self, session, owner):
+        message = owner.tr('Delete the entire measurement history? This cannot be undone.')
+        super().__init__(session, owner.api, message, owner.tr('Speed test: History'))
+        self['green'].setText(owner.tr('Speed test: Clear all'))
+        label = self['file_info']
+        self['actions'] = owner.api['ActionMap'](['ColorActions', 'SetupActions', 'DirectionActions'], {'red': self.close, 'cancel': self.close, 'back': self.close, 'ok': self.close, 'green': self.confirm, 'up': label.pageUp, 'down': label.pageDown, 'left': label.pageUp, 'right': label.pageDown}, -2)
+
+    def confirm(self):
+        self.close(True)

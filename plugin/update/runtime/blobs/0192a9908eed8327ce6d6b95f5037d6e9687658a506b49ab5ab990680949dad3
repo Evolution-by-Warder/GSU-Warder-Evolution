@@ -1,0 +1,101 @@
+"""System centre UI for native scheduled tasks."""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+from .warder_theme_controls import set_rows as _warder_set_rows
+from twisted.internet.threads import deferToThread
+from . import warder_cron as cron
+from .i18n import for_api
+from .warder_dialog import ChoiceDialog, InformationDialog, choose, show_info
+
+class CronMenu(ChoiceDialog):
+
+    def __init__(self, session, api):
+        self.api = api
+        super().__init__(session, api, self.tr('Scheduled tasks'), ())
+        self.closed = False
+        self.busy = True
+        self.onClose.append(self.finished)
+        self.onLayoutFinish.append(self.refresh)
+
+    def tr(self, text):
+        return for_api(self.api, text)
+
+    def finished(self):
+        self.closed = True
+
+    def refresh(self):
+        self.busy = True
+        self['heading'].setText(self.tr('Loading…'))
+        deferToThread(cron.list_jobs).addCallbacks(self.loaded, self.failed)
+
+    def loaded(self, tasks):
+        if self.closed:
+            return
+        self['heading'].setText(self.tr('Scheduled tasks'))
+        self.busy = False
+        choices = [(self.tr('Add task'), None)]
+        for job in tasks:
+            state = self.tr('Enabled' if job.enabled else 'Disabled')
+            choices.append(('%s · %s · %s' % (state, job.schedule, job.command), job))
+        width = self.api['getDesktop'](0).size().width()
+        rows = [[item, self.api['MultiContentEntryText'](pos=(8, 0), size=(round(width * 0.84), round(width / 32)), font=0, text=item[0])] for item in choices]
+        _warder_set_rows(self['choices'], rows)
+
+    def failed(self, failure):
+        if self.closed:
+            return
+        self.busy = True
+        _warder_set_rows(self['choices'], [])
+        self['heading'].setText(self.tr('Scheduled tasks'))
+        self.session.openWithCallback(lambda *_: self.close(), InformationDialog, self.api, self.tr('Cannot access the crontab. Reopen to check its current state.'), self.tr('Scheduled tasks'))
+
+    def select(self):
+        row = self['choices'].getCurrent()
+        if self.busy or not row:
+            return
+        job = row[0][1]
+        if job is None:
+            return self.edit(None)
+        options = [(self.tr('Edit task'), 'edit'), (self.tr('Disable task' if job.enabled else 'Enable task'), 'toggle'), (self.tr('Remove task'), 'remove')]
+        choose(self.session, self.api, lambda item: self.action(job, item), job.command, options)
+
+    def action(self, job, item):
+        if not item:
+            return
+        if item[1] == 'edit':
+            return self.edit(job)
+        if item[1] == 'toggle':
+            return self.commit(job, job.schedule, job.command, not job.enabled)
+        choose(self.session, self.api, lambda answer: self.commit(job) if answer and answer[1] else None, self.tr('Remove task') + ' · ' + job.command, [(self.tr('Cancel'), False), (self.tr('Remove task'), True)])
+
+    def edit(self, job):
+        from Screens.VirtualKeyBoard import VirtualKeyBoard
+
+        def entered_schedule(value):
+            if value is None:
+                return
+            try:
+                schedule, _ = cron.validated(value, 'true')
+            except ValueError:
+                return self.invalid()
+
+            def entered_command(command):
+                if command is None:
+                    return
+                try:
+                    cron.validated(schedule, command)
+                except ValueError:
+                    return self.invalid()
+                self.commit(job, schedule, command, job.enabled if job else True)
+            self.session.openWithCallback(entered_command, VirtualKeyBoard, title=self.tr('Command'), text=job.command if job else '')
+        self.session.openWithCallback(entered_schedule, VirtualKeyBoard, title=self.tr('Minute hour day month weekday'), text=job.schedule if job else '0 0 * * *')
+
+    def invalid(self):
+        show_info(self.session, self.api, self.tr('Invalid schedule or command.'), self.tr('Scheduled tasks'))
+
+    def commit(self, job, schedule=None, command=None, enabled=True):
+        if self.closed or self.busy:
+            return
+        self.busy = True
+        self['heading'].setText(self.tr('Loading…'))
+        deferToThread(cron.save, job, schedule, command, enabled).addCallbacks(lambda _: self.refresh() if not self.closed else None, self.failed)

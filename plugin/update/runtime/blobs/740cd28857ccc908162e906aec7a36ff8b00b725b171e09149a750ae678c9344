@@ -1,0 +1,225 @@
+"""On-demand, read-only view of native Enigma2 recording locations."""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+import os
+import stat
+from collections import deque
+from functools import lru_cache
+from .warder_storage import LOCAL_FILE_SYSTEMS, REMOTE, mounts
+from .warder_tools import Probe
+KEYS = ('usage.default_path', 'usage.instantrec_path', 'usage.timer_path', 'timeshift.path', 'usage.timeshift_path', 'movielist.last_videodir', 'movielist.last_timer_videodir')
+MOUNT_LOCAL = LOCAL_FILE_SYSTEMS | frozenset(('tmpfs', 'ramfs', 'bcachefs', 'fuseblk'))
+
+def _value(config, key, attr='value'):
+    item = config
+    for part in key.split('.'):
+        item = getattr(item, part, None)
+    return getattr(item, attr, None)
+
+def _runtime():
+    try:
+        from Components.config import config
+    except ImportError:
+        config = None
+    try:
+        from Components.SystemInfo import BoxInfo
+        distro = BoxInfo.getItem('distro')
+    except (ImportError, AttributeError, KeyError, TypeError):
+        distro = None
+    return (config, distro)
+
+def _settings(p, config, distro):
+    allowed = {'config.' + key: key for key in KEYS}
+    saved = {}
+    for line in p.text('/etc/enigma2/settings', 1024 * 1024).splitlines():
+        key, sep, value = line.partition('=')
+        if sep and key in allowed:
+            saved[allowed[key]] = value
+    values = {}
+    for key in KEYS:
+        value = _value(config, key)
+        values[key] = value if isinstance(value, str) else saved.get(key)
+    distro = str(distro or '').strip().lower()
+    if distro == 'openpli':
+        timeshift = values['usage.timeshift_path']
+    else:
+        timeshift = values['timeshift.path'] or values['usage.timeshift_path']
+    level = _value(config, 'usage.setup_level', 'index')
+    return (values, timeshift, level, distro in ('openatv', 'openpli'))
+
+def _path(value):
+    if not isinstance(value, str) or not value.startswith('/') or value.startswith('//') or (not value.isprintable()) or (len(value) > 512) or ('://' in value) or any((bit in ('.', '..') for bit in value.split('/'))):
+        return None
+    return os.path.normpath(value)
+
+def _remote(row):
+    _, _, fs, _ = row
+    return fs in REMOTE or fs not in MOUNT_LOCAL
+
+class Destinations:
+
+    def __init__(self, p, cancelled):
+        self.p, self.cancelled = (p, cancelled)
+        self.table = {row[1]: row for row in mounts(p)}
+        self.inspect = lru_cache(maxsize=64)(self._inspect)
+        self.space = lru_cache(maxsize=64)(self._space)
+
+    def mount_for(self, name):
+        return next((self.table[base] for base in _parents(name) if base in self.table), None)
+
+    def _inspect(self, name):
+        """Resolve local aliases one component at a time; don't trigger a NAS/automount."""
+        root = self.table.get('/')
+        if not name or not root:
+            return (name, 'unknown', None)
+        if _remote(root):
+            return (name, 'not-probed', root)
+        pending = deque(name.split('/')[1:] if name != '/' else [])
+        done, links = ([], 0)
+        while pending:
+            if self.cancelled.is_set():
+                return (name, 'unknown', None)
+            done.append(pending.popleft())
+            part = '/' + '/'.join(done)
+            row = self.table.get(part)
+            if row and _remote(row):
+                remaining = '/'.join([part, *pending])
+                return (remaining, 'not-probed', self.mount_for(remaining) or row)
+            try:
+                mode = self.p.path(part).lstat().st_mode
+                if stat.S_ISLNK(mode):
+                    links += 1
+                    if links > 32:
+                        return (name, 'unknown', None)
+                    link = os.readlink(self.p.path(part))
+                    target = os.path.normpath(os.path.join(os.path.dirname(part), link))
+                    if not _path(target):
+                        return (name, 'unknown', None)
+                    remaining = list(pending)
+                    pending = deque((target.split('/')[1:] if target != '/' else []) + remaining)
+                    done = []
+                elif not stat.S_ISDIR(mode):
+                    return (part, 'not-directory', self.mount_for(part))
+            except (FileNotFoundError, NotADirectoryError):
+                return ('/'.join([part, *pending]), 'missing', self.mount_for(part))
+            except OSError:
+                return (name, 'unknown', self.mount_for(part))
+        real = '/' + '/'.join(done)
+        row = self.mount_for(real)
+        return (real, 'local' if row else 'unknown', row)
+
+    def _space(self, target):
+        if self.cancelled.is_set():
+            return None
+        try:
+            return self.p.usage(self.p.path(target))
+        except OSError:
+            return None
+
+    def fallback(self):
+        alias = '/media/hdd'
+        hdd_mount = self.table.get('/hdd')
+        if hdd_mount and _remote(hdd_mount):
+            return '/hdd'
+        if not self.table.get('/') or _remote(self.table['/']):
+            return None
+        try:
+            alias = _path(os.path.normpath(os.path.join('/', os.readlink(self.p.path('/hdd'))))) or alias
+        except OSError:
+            pass
+        real, state, _ = self.inspect(alias)
+        if state == 'not-probed':
+            return real
+        if state != 'local':
+            candidates = []
+            for name, row in self.table.items():
+                if self.cancelled.is_set():
+                    return None
+                if not name.startswith('/media/') or not row[0].startswith('/dev/') or row[3] or _remote(row):
+                    continue
+                usage = self.space(name)
+                if usage and usage.free > 0:
+                    candidates.append((usage.total + usage.free, name))
+            if not candidates:
+                return None
+            real = max(candidates, key=lambda item: item[0])[1]
+        movie = real.rstrip('/') + '/movie'
+        return movie if self.inspect(movie)[1] == 'local' else real
+
+def _parents(name):
+    while True:
+        yield name
+        if name == '/':
+            break
+        name = os.path.dirname(name)
+
+def _preferred(raw, default, values, level):
+    if isinstance(level, int) and level < 2:
+        return (default, 'default')
+    if raw in (None, '', '<default>'):
+        return (default, 'default')
+    if raw in ('<current>', '<timer>'):
+        key = 'movielist.last_videodir' if raw == '<current>' else 'movielist.last_timer_videodir'
+        target = _path(values[key])
+        return (target, 'chosen') if target else (default, 'default')
+    return (_path(raw), 'chosen')
+
+def _rows(p, config, distro, cancelled):
+    values, timeshift, level, supported = _settings(p, config, distro)
+    scan = Destinations(p, cancelled)
+    configured = _path(values['usage.default_path'])
+    default = configured
+    if supported and scan.inspect(configured)[1] in ('missing', 'not-directory', 'unknown') and (not cancelled.is_set()):
+        if not configured or scan.inspect(configured)[1] in ('missing', 'not-directory'):
+            default = scan.fallback()
+    output = []
+    destinations = [('Default recording location', configured, default, 'chosen')]
+    for label, key in (('Instant recordings', 'usage.instantrec_path'), ('Timer recordings', 'usage.timer_path')):
+        raw = values[key]
+        target, source = _preferred(raw, default, values, level)
+        destinations.append((label, _path(raw) if source == 'chosen' else None, target, source))
+    destinations.append(('Timeshift', _path(timeshift), _path(timeshift), 'chosen'))
+    for label, chosen, dest, preference in destinations:
+        if cancelled.is_set():
+            break
+        real, state, row = scan.inspect(dest)
+        fallback_from = chosen if chosen and chosen != dest else None
+        if label == 'Default recording location' and (not chosen) and dest:
+            preference = 'fallback'
+        alternative = default if label in ('Instant recordings', 'Timer recordings') and dest != default and (state in ('missing', 'not-directory')) else None
+        usage = scan.space(row[1]) if row and state == 'local' else None
+        output.append(dict(label=label, path=real or dest, configured=chosen, fallback_from=fallback_from, fallback=alternative, preference=preference, state=state, mount=row[1] if row else None, readonly=bool(row and row[3]), free=usage.free if usage else None))
+    return output
+
+def report(tr, cancelled, probe=None, runtime=None):
+    """Only displays path diagnostics; no mounts, test writes or network probes."""
+    p = Probe() if probe is None else probe
+    config, distro = _runtime() if runtime is None else runtime
+    body = []
+    for row in _rows(p, config, distro, cancelled):
+        body.append(tr(row['label']) + ': ' + (row['path'] or tr('Unknown')))
+        if row['fallback_from']:
+            body.append(tr('Configured path is unavailable') + ': ' + row['fallback_from'])
+        elif row['configured'] and row['configured'] != row['path']:
+            body.append(tr('Configured path') + ': ' + row['configured'])
+        elif row['preference'] == 'default':
+            body.append(tr('Uses the default recording location'))
+        if row['fallback']:
+            body.append(tr('Possible recording fallback') + ': ' + row['fallback'])
+        if row['mount']:
+            body.append(tr('Mount point') + ': ' + row['mount'] + (' · ' + tr('read-only') if row['readonly'] else ''))
+        if row['state'] == 'not-probed':
+            body.append(tr('Network or unsupported mount; availability not tested'))
+        elif row['state'] in ('missing', 'not-directory'):
+            body.append(tr('Recording directory is unavailable'))
+        elif row['state'] == 'unknown':
+            body.append(tr('Target could not be verified'))
+        if row['mount'] == '/':
+            body.append(tr('Warning: this path is on the system partition'))
+        if row['free'] is not None:
+            free = row['free']
+            shown = '%.0f MiB' % (free / 1024 ** 2) if free < 1024 ** 3 else '%.1f GiB' % (free / 1024 ** 3)
+            body.append(tr('Free:') + ' ' + shown)
+        body.append('')
+    body.append(tr('Individual timers may use a different recording location.'))
+    return '\n'.join(body)
