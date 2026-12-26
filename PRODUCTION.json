@@ -2,11 +2,69 @@
   "schema": 1,
   "product": "GSU",
   "status": "production-update-active",
-  "approved_on": "2026-12-26",
+  "approved_on": "2026-12-27",
   "approval": "Schválené vydanie z chráneného Dev main",
   "source_branch": "main",
-  "source_commit": "7b73bbbbff5e976c8a84d7224542337b636047bc",
+  "source_commit": "af9aeaf71e9b7814a9fd493bd6949ba93b60e6b3",
   "release": {
+    "version": "0.41.48",
+    "tag": "v0.41.48",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk",
+    "sha256": "ab718827e6ce501e91659d6c39538e43c6fcd136f65556d859fd980e512f3053",
+    "bytes": 8626752,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.48",
+    "notes": "Fix GSU OSCam startup settings and migration on receivers with a shared /etc/enigma2 directory. System permissions remain unchanged and existing settings are preserved.",
+    "notes_i18n": {
+      "sk": "Oprava ukladania a migrácie nastavení štartu OSCam v GSU na prijímačoch so zdieľaným adresárom /etc/enigma2. Systémové práva nemeníme a existujúce nastavenia sa zachovajú.",
+      "en": "Fix GSU OSCam startup settings and migration on receivers with a shared /etc/enigma2 directory. System permissions remain unchanged and existing settings are preserved.",
+      "de": "GSU speichert und migriert die OSCam-Starteinstellungen auch auf Receivern mit gemeinsam beschreibbarem /etc/enigma2. Systemrechte und vorhandene Einstellungen bleiben erhalten.",
+      "ru": "Исправлено сохранение и перенос настроек запуска OSCam в GSU на ресиверах с общим каталогом /etc/enigma2. Системные права и существующие настройки сохраняются.",
+      "al": "Rregullohen ruajtja dhe migrimi i cilësimeve të nisjes së OSCam në GSU në marrësit me dosjen e përbashkët /etc/enigma2. Lejet e sistemit nuk ndryshojnë dhe cilësimet ekzistuese ruhen.",
+      "cs": "Oprava ukládání a migrace nastavení spuštění OSCam v GSU na přijímačích se sdíleným adresářem /etc/enigma2. Systémová práva se nemění a stávající nastavení se zachovají.",
+      "el": "Διόρθωση αποθήκευσης και μεταφοράς ρυθμίσεων εκκίνησης OSCam στο GSU σε δέκτες με κοινόχρηστο κατάλογο /etc/enigma2. Τα δικαιώματα συστήματος και οι υπάρχουσες ρυθμίσεις διατηρούνται.",
+      "es": "Corrección del guardado y la migración de los ajustes de inicio de OSCam en GSU en receptores con el directorio compartido /etc/enigma2. Se conservan los permisos del sistema y los ajustes existentes.",
+      "et": "GSU OSCami käivitusseadete salvestamise ja üleviimise parandus jagatud /etc/enigma2 kataloogiga vastuvõtjatel. Süsteemi õigused ja olemasolevad seaded säilivad.",
+      "fa": "رفع مشکل ذخیره و انتقال تنظیمات راه‌اندازی OSCam در GSU روی گیرنده‌هایی با پوشه مشترک /etc/enigma2. مجوزهای سیستم و تنظیمات موجود حفظ می‌شوند.",
+      "fr": "Correction de l’enregistrement et de la migration des paramètres de démarrage d’OSCam dans GSU sur les récepteurs dotés d’un répertoire partagé /etc/enigma2. Les permissions système et les réglages existants sont conservés.",
+      "hu": "Az OSCam indítási beállításainak mentési és áthelyezési javítása a GSU-ban, megosztott /etc/enigma2 könyvtárat használó vevőkészülékeken. A rendszerjogosultságok és a meglévő beállítások megmaradnak.",
+      "it": "Corretto il salvataggio e la migrazione delle impostazioni di avvio OSCam in GSU sui ricevitori con directory condivisa /etc/enigma2. I permessi di sistema e le impostazioni esistenti sono preservati.",
+      "lt": "GSU OSCam paleidimo nuostatų išsaugojimo ir perkėlimo pataisa imtuvuose su bendrinamu /etc/enigma2 katalogu. Sistemos teisės ir esamos nuostatos išsaugomos.",
+      "nl": "Herstel van het opslaan en migreren van OSCam-opstartinstellingen in GSU op ontvangers met een gedeelde /etc/enigma2-map. Systeemrechten en bestaande instellingen blijven behouden.",
+      "pl": "Poprawka zapisywania i migracji ustawień startowych OSCam w GSU na odbiornikach ze współdzielonym katalogiem /etc/enigma2. Uprawnienia systemowe i istniejące ustawienia są zachowane.",
+      "pt": "Correção da gravação e migração das definições de arranque do OSCam no GSU em recetores com diretório partilhado /etc/enigma2. As permissões do sistema e as definições existentes são preservadas.",
+      "ro": "Remedierea salvării și migrării setărilor de pornire OSCam în GSU pe receptoarele cu director partajat /etc/enigma2. Permisiunile sistemului și setările existente sunt păstrate.",
+      "tr": "Paylaşımlı /etc/enigma2 dizini kullanan alıcılarda GSU OSCam başlatma ayarlarının kaydedilmesi ve taşınması düzeltildi. Sistem izinleri ve mevcut ayarlar korunur.",
+      "zh": "修复 GSU 在使用共享 /etc/enigma2 目录的接收器上保存和迁移 OSCam 启动设置的问题。系统权限和现有设置保持不变。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJhZjlhZWFmNzFlOWI3ODE0YTlmZDQ5M2JkNjk0OWJhOTNiNjBlNmIzIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiYWI3MTg4MjdlNmNlNTAxZTkxNjU5ZDZjMzk1MzhlNDNjNmZjZDEzNmY2NTU1NmQ4NTlmZDk4MGU1MTJmMzA1MyIsInZlcnppYSI6IjAuNDEuNDgiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQ4In0K",
+      "podpis_b64": "XLh0ZkKYBgOcsS3q858vdodvthIm2dTFDDX3j3+EH1Zm+cJZzPpIkrntpC0LLG6u38JD2Mxlpvu3rX7mr/2ACA=="
+    }
+  },
+  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
+  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
+  "update_feeds": [
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
+    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
+  ],
+  "validation": {
+    "source_commit": "af9aeaf71e9b7814a9fd493bd6949ba93b60e6b3",
+    "workflow_run": "52145214451",
+    "bytes": 8626752,
+    "sha256": "ab718827e6ce501e91659d6c39538e43c6fcd136f65556d859fd980e512f3053",
+    "release": "v0.41.48"
+  },
+  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
+  "identity_transition": {
+    "bridge_version": "13.40-r93",
+    "target_version": "0.41.48",
+    "legacy_feed_frozen": true,
+    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
+  },
+  "package_source_commit": "af9aeaf71e9b7814a9fd493bd6949ba93b60e6b3",
+  "previous_release": {
     "version": "0.41.46",
     "tag": "v0.41.46",
     "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.46/enigma2-plugin-extensions-gsu_0.41.46_all.ipk",
@@ -39,65 +97,6 @@
     "warder_signature": {
       "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI3YjczYmJiYmZmNWU5NzZjOGE4NGQ3MjI0NTQyMzM3YjYzNjA0N2JjIiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiNjBjMWJjYzQ3NzJmMTM2NGFkNGFlMTc0NjM0NTg5NGJiMTY1OTUyODYwYzRlMDExNjA3NGUxMzIwOGEwMjM0MSIsInZlcnppYSI6IjAuNDEuNDYiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQ2In0K",
       "podpis_b64": "rURLdkJDdhJnPNem/17RP1zI/FVbwZVjxjP3A1KiVt9B2ZPJ9CGNrEI4iQTDCr+N21c9Gxr2+pVgKU1w+hsJCw=="
-    }
-  },
-  "package_id": "enigma2-plugin-extensions-gsu-warder-evolution",
-  "installation_directory": "/usr/lib/enigma2/python/Plugins/Extensions/GlassSysUtil/",
-  "update_feeds": [
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/stable.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/plugin/update/candidate.json",
-    "https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/original-python314/restoration/update/candidate.json"
-  ],
-  "validation": {
-    "source_commit": "7b73bbbbff5e976c8a84d7224542337b636047bc",
-    "workflow_run": 51952222586,
-    "bytes": 8619806,
-    "sha256": "60c1bcc4772f1364ad4ae1746345894bb165952860c4e0116074e13208a02341",
-    "release": "v0.41.46"
-  },
-  "version_policy": "Public 0.41.x, OPKG epoch 1. Immutable r6 and r93 migration feeds.",
-  "identity_transition": {
-    "bridge_version": "13.40-r93",
-    "target_version": "0.41.46",
-    "legacy_feed_frozen": true,
-    "steps": "r93 → restart → 13.41-r6 → restart → 0.41.9"
-  },
-  "package_source_commit": "7b73bbbbff5e976c8a84d7224542337b636047bc",
-  "previous_release": {
-    "version": "0.41.45",
-    "tag": "v0.41.45",
-    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.45/enigma2-plugin-extensions-gsu_0.41.45_all.ipk",
-    "sha256": "e3901ba73a2d3ad2d75c6c7636068590ff00004fdad0679dfb73cd001f1481c8",
-    "bytes": 5833338,
-    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.45",
-    "notes": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-    "notes_i18n": {
-      "sk": "Zlepšená kompatibilita s OpenBH. GSU sa načíta a zobrazí v zozname pluginov.",
-      "en": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "de": "Bessere OpenBH-Kompatibilität. GSU wird geladen und in der Plugin-Liste angezeigt.",
-      "ru": "Улучшена совместимость с OpenBH. GSU загружается и отображается в списке плагинов.",
-      "al": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "cs": "Lepší kompatibilita s OpenBH. GSU se načte a zobrazí v seznamu pluginů.",
-      "el": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "es": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "et": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "fa": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "fr": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "hu": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "it": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "lt": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "nl": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "pl": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "pt": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "ro": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "tr": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "uk": "Improved OpenBH compatibility. GSU loads and appears in the plugin list.",
-      "zh": "Improved OpenBH compatibility. GSU loads and appears in the plugin list."
-    },
-    "warder_signature": {
-      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiJmNDE2ZTg1NTI3MTFhYWM5NTdlMzUwY2UxZDNmNjY4ZjkxNDlmZTI5Iiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiZTM5MDFiYTczYTJkM2FkMmQ3NWM2Yzc2MzYwNjg1OTBmZjAwMDA0ZmRhZDA2NzlkZmI3M2NkMDAxZjE0ODFjOCIsInZlcnppYSI6IjAuNDEuNDUiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjQ1In0K",
-      "podpis_b64": "wmZgw3G79+308CQ/u2ifg9o20oE6RmzFiZE4v9R1si307xsRgQQzrJCR5uUjsMDAMbLOrswSLhNmKaiRtoHAAQ=="
     }
   },
   "peer_production": {
