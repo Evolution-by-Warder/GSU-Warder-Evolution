@@ -1,0 +1,79 @@
+"""Signed runtime menu icon refresh. No writes, no global cache or registry reload.
+
+Call only from an already verified product runtime on the Enigma2 main UI
+thread. Validate exact approved PNG bytes and exact own canonical descriptor.
+Old package bytes and its health ledger remain untouched, including on rollback.
+"""
+import hashlib,os,re,stat,sys,threading,struct
+from pathlib import Path
+_last=[]
+_last_key=None
+
+def _read_icon(path,root,expected,base_icon=None):
+    p=Path(path);r=Path(root)
+    if p.is_symlink() or p.resolve()!=p:return None
+    if base_icon is None or p!=base_icon:
+        if r.resolve()!=r:return None
+        try:parts=p.relative_to(r).parts
+        except ValueError:return None
+        if len(parts)<4 or not re.fullmatch(r'g-[0-9a-f]{64}',parts[0]) or parts[1]!='code':return None
+    fd=os.open(str(p),os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    try:
+        info=os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size>65536 or info.st_size<24:return None
+        with os.fdopen(fd,'rb',closefd=False) as f:data=f.read(65537)
+        if len(data)!=info.st_size or hashlib.sha256(data).hexdigest()!=expected or data[:8]!=b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',data[16:24])!=(120,48):return None
+        return p
+    finally:os.close(fd)
+
+def refresh(runtime_icon,runtime_root,expected,canonical_module,base_path,callback_name='main',owned_icon=None):
+    """Only our descriptor's in-memory pixmap changes. On any failure leave it alone."""
+    global _last,_last_key
+    if threading.current_thread() is not threading.main_thread():return False
+    try:
+        from Components.PluginComponent import plugins
+        from Plugins.Plugin import PluginDescriptor
+        from Tools.LoadPixmap import LoadPixmap
+        canonical=sys.modules.get(canonical_module)
+        callback=getattr(canonical,callback_name,None)
+        if callback is None:return False
+        base=Path(base_path)
+        path=None
+        # A newly installed signed IPK owns the exact approved PNG at this
+        # explicit relative path. Old base icon bytes do not qualify. If the
+        # new package has not installed yet, use only a verified runtime asset.
+        if owned_icon is not None:
+            relative=Path(owned_icon)
+            if relative.is_absolute() or '..' in relative.parts or relative.suffix!='.png':return False
+            owned=base/relative
+            try:path=_read_icon(owned,runtime_root,expected,owned)
+            except OSError:path=None
+        if path is None:path=_read_icon(runtime_icon,runtime_root,expected)
+        if path is None:return False
+        own=[]
+        for d in plugins.getPlugins(PluginDescriptor.WHERE_PLUGINMENU):
+            fn=getattr(d,'fnc',None) or getattr(d,'function',None)
+            if fn is not callback:continue
+            existing=getattr(d,'path',None)
+            if existing is None or Path(existing).resolve()!=base:continue
+            if hasattr(d,'iconstr') and hasattr(d,'_icon'):kind='pli'
+            elif hasattr(d,'iconString') and hasattr(d,'iconData'):kind='atv'
+            elif 'icon' in getattr(d,'__dict__',{}):kind='legacy'
+            else:continue
+            own.append((d,kind))
+        if not own:return False
+        key=(str(path),expected,canonical_module)
+        if _last_key==key and len(_last)==len(own) and all(a is b[0] for a,b in zip(_last,own)):return True
+        pix=LoadPixmap(path=str(path),cached=False)
+        if pix is None:return False
+        for d,kind in own:
+            if kind=='pli':d._icon=pix;d.iconstr=None
+            elif kind=='atv':d.iconData=pix;d.iconString=None
+            else:
+                d.icon=pix
+                if hasattr(d,'iconstr'):d.iconstr=None
+                if hasattr(d,'iconString'):d.iconString=None
+        _last=[d for d,_ in own];_last_key=key
+        return True
+    except (ImportError,AttributeError,OSError,RuntimeError,TypeError,ValueError):
+        return False
