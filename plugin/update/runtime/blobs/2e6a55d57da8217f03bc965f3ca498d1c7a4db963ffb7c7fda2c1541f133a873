@@ -1,0 +1,5 @@
+GSU 0.41.49
+
+Výsledok kontroly aktualizácií sa zobrazí priamo v GSU. Verzie projektov odlišujú nainštalovaný a stabilný IPK od prírastkových aktualizácií.
+
+Show the update check result directly in GSU. Project versions distinguish installed and stable IPK packages from runtime updates.
