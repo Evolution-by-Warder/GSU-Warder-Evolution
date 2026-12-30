@@ -1,0 +1,296 @@
+"""Shared automatic/manual update flow, with all network/package work off GUI."""
+from pathlib import Path as _WarderRuntimePath
+_warder_runtime_path = str(_WarderRuntimePath(__file__).resolve().parent) + '/'
+from .i18n import for_api as _i18n_text, language as _i18n_language
+import queue
+import threading
+from Components.ActionMap import ActionMap
+from Components.Label import Label
+from .warder_theme_controls import RoundedScrollLabel as ScrollLabel
+from .warder_screen import Screen
+from Screens.MessageBox import MessageBox
+from enigma import eTimer, getDesktop
+from .plugin_update import check_release as _legacy_check, install_release
+from .plugin_update import parse_release, repair_needed, _open, version_key
+from urllib.error import HTTPError
+from . import warder_hot_runtime as _native_runtime
+V2_FEED='https://raw.githubusercontent.com/Evolution-by-Warder/GSU-Warder-Evolution/main/plugin/update/stable-modern-v2.json'
+def check_release(current_version, opener=_open, *, repair=False):
+    """Bridge-aware modern package check. Never expose a newer IPK via the
+    old feed; compare the on-disk OPKG base rather than the displayed runtime."""
+    base=(_native_runtime.BASE/'version').read_text(encoding='ascii').strip()
+    if version_key(base)[0]!=1:
+        return _legacy_check(current_version, opener, repair=repair)
+    try:
+        with opener(V2_FEED) as response:
+            if str(response.geturl()).split('?',1)[0]!=V2_FEED:raise ValueError('Unsafe package feed redirect')
+            payload=response.read(65537)
+    except HTTPError as e:
+        if e.code==404:return None
+        raise
+    if len(payload)>65536:raise ValueError('Release manifest is too large')
+    release=parse_release(payload,base,'stable-modern',repair=repair)
+    if repair and release is not None and not repair_needed(release):return None
+    return release
+
+from xml.etree import ElementTree as ET
+from .warder_settings import skin as _window_skin
+from .warder_system import install as _install_header
+from .warder_main import text as _shared_text
+_SK = {'Update': 'Aktualizácia', 'Check for a new version of Glass System Utility Warder Evolution': 'Kontrola novej verzie Glass System Utility Warder Evolution', 'Checking for plugin updates…': 'Kontrolujem aktualizáciu pluginu…', 'The plugin is up to date.': 'Plugin je aktuálny.', 'Update check failed.': 'Kontrola aktualizácie sa nepodarila.', 'Downloading, verifying and installing the update…': 'Sťahujem, overujem a inštalujem aktualizáciu…', 'Update failed.': 'Aktualizácia zlyhala.', 'Back': 'Naspäť', 'Plugin updated to %s.': 'Plugin bol aktualizovaný na %s.', 'New version: %s\nInstalled version: %s\n\n%s\n\nInstall the update?': 'Nová verzia: %s\nNainštalovaná verzia: %s\n\n%s\n\nNainštalovať aktualizáciu?'}
+
+def text(api, value):
+    return _i18n_text(api, value, _SK)
+
+def connect(timer, callback):
+    try:
+        return timer.timeout.connect(callback)
+    except AttributeError:
+        signal = timer.timeout
+        (signal.get() if hasattr(signal, 'get') else signal).append(callback)
+
+class StartupUpdateCheck:
+
+    def __init__(self, screen, api, check=check_release, thread_factory=threading.Thread):
+        self.screen, self.api, self.check, self.thread_factory = (screen, api, check, thread_factory)
+        self.alive, self.started, self.busy, self.manual = (True, False, False, False)
+        self.results = queue.Queue()
+        self.timer = api['eTimer']()
+        self.connection = connect(self.timer, self.poll)
+        screen.onLayoutFinish.append(self.start)
+        screen.onClose.append(self.stop)
+
+    def start(self):
+        if not self.started:
+            self.started = True
+            self.request()
+
+    def request(self, manual=False):
+        if not self.alive:
+            return False
+        if manual and hasattr(self.screen, '_rightpane'):
+            self.screen._rightpane.update_info(text(self.api, 'Checking for plugin updates…'))
+        if self.busy:
+            self.manual = self.manual or manual
+            return False
+        self.busy, self.manual = (True, manual)
+        self.current_version = self.screen.readVersion()
+        if manual:
+            status = getattr(self.screen, 'update_status', None)
+            if status is None:
+                status = self.screen['info'].setText
+            status(text(self.api, 'Checking for plugin updates…'))
+        try:
+            self.thread_factory(target=self.work, daemon=True).start()
+        except Exception as error:
+            self.results.put((None, str(error)))
+        self.timer.start(250, False)
+        return True
+
+    def work(self):
+        try:
+            offer = self.check(self.current_version)
+            if offer is None and self.manual and (self.check is check_release):
+                from inspect import signature
+                if 'repair' in signature(self.check).parameters:
+                    candidate = self.check(self.current_version, repair=True)
+                    if candidate is not None:
+                        offer = (candidate, True)
+            self.results.put((offer, None))
+        except Exception as error:
+            self.results.put((None, str(error)))
+
+    def _inline_status(self, message):
+        """Keep a manual check result in its originating screen."""
+        status = getattr(self.screen, 'update_status', None)
+        if callable(status):
+            status(message)
+            return True
+        try:
+            status = self.screen['info'].setText
+        except (KeyError, AttributeError, TypeError):
+            return False
+        status(message)
+        return True
+
+    def poll(self):
+        if not self.alive:
+            return
+        if getattr(self.screen.session, 'current_dialog', self.screen) is not self.screen:
+            return
+        try:
+            release, error = self.results.get_nowait()
+        except queue.Empty:
+            return
+        self.timer.stop()
+        self.busy = False
+        self.repair = isinstance(release, tuple) and len(release) == 2 and (release[1] is True)
+        if self.repair:
+            release = release[0]
+        if self.manual:
+            reactivate = getattr(self.screen, 'reactivate', None)
+            if reactivate is not None:
+                reactivate()
+        pane = getattr(self.screen, '_rightpane', None)
+        if self.manual and pane is not None:
+            if not pane.active or pane.kind != 'update':
+                return
+            if error:
+                pane.update_info(text(self.api, 'Update check failed.') + '\n\n' + error)
+            elif release:
+                language = _i18n_language(self.api['config'].osd.language.value)
+                notes = release.notes_i18n.get(language, release.notes)
+                message = 'GSU Warder Evolution\n\n' + text(self.api, 'New version: %s\nInstalled version: %s\n\n%s\n\nInstall the update?') % (release.version, self.screen.readVersion(), notes)
+                if self.repair:
+                    message = text(self.api, 'Repair incomplete installation?') + ' ' + release.version
+                pane.update_info(message, release, self)
+            else:
+                pane.update_info('GSU Warder Evolution\n' + self.screen.readVersion() + '\n\n' + text(self.api, 'The plugin is up to date.'))
+            return
+        if error:
+            if self.manual:
+                message = text(self.api, 'Update check failed.') + '\n\n' + error
+                if not self._inline_status(message):
+                    self.screen.session.open(MessageBox, message, type=MessageBox.TYPE_ERROR)
+        elif release:
+            language = _i18n_language(self.api['config'].osd.language.value)
+            notes = release.notes_i18n.get(language, release.notes)
+            message = 'Glass System Utility Warder Evolution\n\n' + text(self.api, 'New version: %s\nInstalled version: %s\n\n%s\n\nInstall the update?') % (release.version, self.screen.readVersion(), notes)
+            if self.repair:
+                message = text(self.api, 'Repair incomplete installation?') + ' ' + release.version
+            self.screen.session.openWithCallback(lambda answer: self.answer(release, answer), UpdateOffer, message, self.api, default=False)
+        elif self.manual:
+            message = 'GSU Warder Evolution\n' + self.screen.readVersion() + '\n\n' + text(self.api, 'The plugin is up to date.')
+            if not self._inline_status(message):
+                self.screen.session.open(MessageBox, message, type=MessageBox.TYPE_INFO, timeout=6)
+
+    def answer(self, release, accepted):
+        if accepted and self.alive:
+            def completed(success=False):
+                if success and self.alive:
+                    # No Enigma2 restart. Root GSU opener already supports
+                    # the close/reopen token. Drop only the obsolete base
+                    # runtime namespace so its bundled leaves load afresh.
+                    _native_runtime._drop(_native_runtime.__package__+'._runtime_base')
+                    self.screen.close(_native_runtime.REOPEN)
+            self.screen.session.openWithCallback(completed, PluginInstallScreen, release, self.api, **{'repair': True} if getattr(self, 'repair', False) else {})
+
+    def stop(self):
+        self.alive = False
+        self.timer.stop()
+
+def update_skin(confirm=False):
+    size = getDesktop(0).size()
+    root = ET.fromstring(_window_skin(size.width(), size.height()))
+    root.set('name', 'WarderGSUUpdate')
+    node = root.find("widget[@name='config']")
+    node.set('name', 'status')
+    for key in ('itemHeight', 'backgroundColorSelected', 'foregroundColorSelected'):
+        node.attrib.pop(key, None)
+    sy = size.height() / 1080
+    node.set('size', '%d,%d' % (round(1740 * size.width() / 1920), round((570 if confirm else 650) * sy)))
+    ET.SubElement(root, 'widget', name='decision', position='%d,%d' % (round(90 * size.width() / 1920), round(880 * sy)), size='%d,%d' % (round(1740 * size.width() / 1920), round(55 * sy)), font='Regular;%d' % round(28 * sy), foregroundColor='#00ffffff', backgroundColor='#ff000000', transparent='1', halign='center', zPosition='3')
+    return ET.tostring(root, encoding='unicode')
+
+class UpdateOffer(Screen):
+    """Native Warder confirmation; decline remains the default."""
+
+    def __init__(self, session, message, api, default=False):
+        self.skin = update_skin(True)
+        Screen.__init__(self, session)
+        self.api = api
+        self.accepted = default
+        self['settings_title'] = Label(text(api, 'Update'))
+        self['status'] = ScrollLabel(message)
+        self['red'] = Label(_shared_text(api, 'No'))
+        self['green'] = Label(_shared_text(api, 'Yes'))
+        self['decision'] = Label('')
+        self.select(default)
+        self['actions'] = ActionMap(['ColorActions', 'OkCancelActions', 'DirectionActions'], {'red': lambda: self.close(False), 'cancel': lambda: self.close(False), 'green': lambda: self.close(True), 'ok': lambda: self.close(self.accepted), 'up': self['status'].pageUp, 'down': self['status'].pageDown}, -2)
+        _install_header(self, api)
+
+    def select(self, accepted):
+        self.accepted = accepted
+        self['decision'].setText('')
+
+class PluginInstallScreen(Screen):
+
+    def __init__(self, session, release, api, install=install_release, thread_factory=threading.Thread, repair=False):
+        self.repair = repair
+        self.skin = update_skin()
+        Screen.__init__(self, session)
+        self['settings_title'] = Label(text(api, 'Update'))
+        self['green'] = Label('')
+        self['decision'] = Label('')
+        _install_header(self, api)
+        self.api, self.release, self.install, self.thread_factory = (api, release, install, thread_factory)
+        self.closed, self.started, self.done = (False, False, False)
+        self.successful=False
+        self.results = queue.Queue()
+        self.phase = self.displayed_phase = None
+        self['status'] = ScrollLabel(text(api, 'Downloading, verifying and installing the update…'))
+        self['red'] = Label('')
+        self['actions'] = ActionMap(['OkCancelActions', 'ColorActions', 'DirectionActions'], {'cancel': self.finish, 'red': self.finish, 'up': self['status'].pageUp, 'down': self['status'].pageDown}, -2)
+        self.timer = api['eTimer']()
+        self.connection = connect(self.timer, self.poll)
+        self.completion_timer = api['eTimer']()
+        self.completion_connection = connect(self.completion_timer, self.finish)
+        self.onLayoutFinish.append(self.start)
+        self.onClose.append(self.cleanup)
+
+    def start(self):
+        if self.started:
+            return
+        self.started = True
+        if not _native_runtime.begin_install():
+            self.results.put((None, 'Another GSU operation is active.'))
+        else:
+            try:
+                self.thread_factory(target=self.work, daemon=True).start()
+            except Exception as error:
+                _native_runtime.end_install()
+                self.results.put((None, str(error)))
+        self.timer.start(250, False)
+
+    def work(self):
+        try:
+            version = self.install(self.release, progress=self.progress, **{'repair': True} if self.repair else {}) if self.install is install_release else self.install(self.release)
+            self.results.put((version, None))
+        except Exception as error:
+            self.results.put((None, str(error)))
+        finally:
+            _native_runtime.end_install()
+
+    def progress(self, phase):
+        self.phase = phase
+
+    def poll(self):
+        if self.closed:
+            return
+        try:
+            version, error = self.results.get_nowait()
+        except queue.Empty:
+            if self.phase != self.displayed_phase:
+                self.displayed_phase = self.phase
+                msg = {'download': 'Downloading', 'verify': 'Verifying', 'prepare': 'Preparing', 'install': 'Installing', 'finish': 'Checking installation'}[self.phase]
+                self['status'].setText(text(self.api, msg))
+            return
+        self.timer.stop()
+        if error:
+            self.done = True
+            self['status'].setText(text(self.api, 'Update failed.') + '\n\n' + error)
+            self['red'].setText(text(self.api, 'Back'))
+        else:
+            self.done=True
+            self.successful=True
+            self['status'].setText(text(self.api, 'Plugin updated to %s.') % version)
+            self.completion_timer.start(750, True)
+
+    def finish(self):
+        if self.done and not self.closed:
+            self.close(self.successful)
+
+    def cleanup(self):
+        self.closed = True
+        self.timer.stop()
+        self.completion_timer.stop()

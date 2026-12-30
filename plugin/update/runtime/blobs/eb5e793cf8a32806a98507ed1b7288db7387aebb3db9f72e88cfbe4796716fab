@@ -1,0 +1,5 @@
+GSU 0.41.50
+
+Pripravuje aktualizáciu celého balíka bez vynúteného reštartu GUI; čistenie úložiska vyžaduje nový základný balík.
+
+Prepares full-package updates without a forced GUI restart; storage cleanup requires the new base package.
