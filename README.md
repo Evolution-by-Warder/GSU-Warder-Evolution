@@ -2,7 +2,7 @@
 
 ## Aktuálne stabilné vydanie
 
-**0.41.40** · [GitHub vydanie](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.40) · [Stiahnuť IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.40/enigma2-plugin-extensions-gsu_0.41.40_all.ipk).
+**0.41.48** · [GitHub vydanie](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.48) · [Stiahnuť IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk).
 
 ## Čo plugin dokáže
 
@@ -49,13 +49,13 @@ Glass System Utility (GSU) — набор диагностических и се
 
 ## Inštalácia a aktualizácia
 
-Pri novej inštalácii použite [aktuálny IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.40/enigma2-plugin-extensions-gsu_0.41.40_all.ipk) a správcu lokálnych balíkov. Pri existujúcej inštalácii použite zabudovaný aktualizátor GSU. Pri starých verziách sa riaďte [migračným postupom](docs/PACKAGE-GROUP-MIGRATION.md). Inštalačný adresár `Plugins/Extensions/GlassSysUtil` zostáva zachovaný.
+Pri novej inštalácii použite [aktuálny IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk) a správcu lokálnych balíkov. Pri existujúcej inštalácii použite zabudovaný aktualizátor GSU; staršia prírastková ponuka 0.41.47 nie je aktualizáciou už nainštalovanej verzie 0.41.48. Pri starých verziách sa riaďte [migračným postupom](docs/PACKAGE-GROUP-MIGRATION.md). Inštalačný adresár `Plugins/Extensions/GlassSysUtil` zostáva zachovaný.
 
 Aktualizátor overuje veľkosť, SHA256 a obsah balíka pred inštaláciou. Automatická aj ručná ponuka používa preložené potvrdenie **Nie / Áno**. Bez novej verzie alebo pri chybe zostáva **Naspäť**.
 
 ## Jazyky a kompatibilita
 
-Rozhranie sleduje jazyk prijímača a podporuje 21 jazykov. Dni, mesiace, aktualizácie a texty diagnostických centier; pôvodné preklady a anglický fallback sú zachované. [Rozsah lokalizácie](plugin/LOCALIZATION.md).
+Rozhranie sleduje jazyk prijímača a podporuje 20 jazykov. Dni, mesiace, aktualizácie a texty diagnostických centier; pôvodné preklady a anglický fallback sú zachované. [Rozsah lokalizácie](plugin/LOCALIZATION.md).
 
 Vývojové kontroly používajú Python 3.14.7; používateľské overenie prebehlo na OpenATV 8. Nie je tým potvrdená funkčnosť na každom modeli a image ani nepoužívané CCcam/Mbox/samostatné SRV služby.
 
@@ -68,7 +68,7 @@ python3 -m unittest discover -s plugin/tests -q
 python3 plugin/tools/build_ipk.py
 ```
 
-CI spúšťa testy, porovná dva buildy a overí skutočné bajty vydaného IPK pred aktiváciou oboch aktualizačných zdrojov. [Postup vydávania](docs/VYDAVANIE.md).
+Chránený systém vydávania Trezor overuje a podpisuje produkčný balík a aktualizačné manifesty. Staré kanály slúžia na kompatibilnú migráciu; aktuálny moderný základ je 0.41.48. [Postup vydávania](docs/VYDAVANIE.md).
 
 ## Autorstvo
 

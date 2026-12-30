@@ -1,6 +1,8 @@
 # Zostavenie a vydávanie
 
-Aktuálna stabilná verzia: **13.40-r90**, základ runtime r86 s opravou natívneho callbacku informácií o kanáli v r88. Jediné aktívne jadro je `plugin/src/GlassSysUtil`. Inštalačný balík `enigma2-plugin-glasssysutil`, architektúra `all`; runtime adresár `Plugins/Extensions/GlassSysUtil` sa nemení.
+Aktuálna stabilná verzia: **0.41.48**, podpísaný základný IPK `enigma2-plugin-extensions-gsu_0.41.48_all.ipk`. Aktuálne vydávanie prebieha chráneným systémom Trezor; [moderný feed](../plugin/update/stable-modern.json). Pôvodný identifikátor `Plugins/Extensions/GlassSysUtil` sa nemení. Prírastková generácia 2 (0.41.47) nie je novšia než tento základ.
+
+Nasledujúci historický postup sa vzťahuje na pôvodný kanál `original-python314` a kompatibilné migračné mosty r93/r6, nie na aktuálne vydávanie.
 
 ## Overenie
 
