@@ -54,7 +54,7 @@ Pre tento projekt: `docs/gsu.html` v centrálnom webovom repozitári.
 
 Vlastník výslovne schválil prechod na vlastné trojzložkové číslovanie: cieľová verzia `0.41.5`, potom `0.41.6` atď. Historické verzie 13.x-rN, tagy a IPK zostávajú nemenné. Nové používateľské verzie nemajú príponu -r ani epochu; OPKG metadata používajú epochu `1:`. Zachovať identitu balíka, adresár a nastavenia.
 
-**Povinná migračná brána:** existujúci r5 aktualizátor neprijíma X.Y.Z a vyžaduje presnú zhodu verzie IPK s manifestom. Najprv pripraviť kompatibilnú stabilnú prechodovú verziu `13.41-r6` s novým parserom, validáciou epochy a oddeleným novým stabilným feedom. Pôvodný stabilný feed musí zostať dostupný pre staré aktualizátory a ponúkať prechodový r6; zmrazené r93 feedy sa nemenia. Následne publikovať `0.41.5` iba po overení reálneho prechodu r93/r4/r5 → r6 → 0.41.5, OPKG epochy, kontroly inštalácie, histórie, natívnych CI a verejných IPK/feedov. Nepoužívať force-downgrade ani meniť existujúce tagy. Web aktualizovať až po overení produkcie, vo všetkých štyroch jazykoch. Zapisovať presné SHA, testy, artefakty a blokácie do registra.
+**Aktuálna distribúcia (30.12.2026):** historický prechod cez r93/r6 je ukončený a jeho samostatné IPK už nie sú dostupné. Staré technické adresy nesmú ponúkať neexistujúce balíky. Aktuálny stabilný základ je 0.41.48; podpísané prírastkové aktualizácie sú samostatné. Veľmi staré inštalácie aktualizovať ručne aktuálnym podpísaným IPK po zálohe nastavení; nevnucovať nekompatibilnú inštaláciu. Platí centrálna retencia aktuálne + maximálne dve staršie ostré IPK; zachovať aktívnu vydávaciu vetvu a používané podpísané feedy. [Aktuálne pravidlo retencie](docs/RELEASE_RETENTION_POLICY.md).
 
 ## Migrácie a veľkosť aktívneho repozitára
 

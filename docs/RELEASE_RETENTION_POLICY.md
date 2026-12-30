@@ -1,18 +1,13 @@
-# GSU Warder Evolution — retencia vydaní (23.11.2026)
+# GSU Warder Evolution — retencia vydaní (30.12.2026)
 
-**Záväzné pravidlo vlastníka:** ponechať aktuálnu ostrú verziu a maximálne tri predchádzajúce ostré verzie. Žiadne rozšírenie na päť vydaní. Maž iba súbory či Releases bez aktívnych aktualizačných odkazov a po overení obnovy; historické commity/tagy, schválené podklady a používateľské údaje sa neprepisujú.
+**Záväzné pravidlo vlastníka:** ponechať aktuálne ostré inštalačné vydanie a maximálne dve predchádzajúce. Samostatne spravovať podpísané runtime manifesty a ich potrebné objekty. Nová prírastková verzia nevytvára nový IPK ani samostatný GitHub Release.
 
-## Ostré vydania, ktoré zostávajú
+## Aktuálne zachované IPK
 
-- `v13.41-r4` (aktuálne)
-- `v13.40-r95`
-- `v13.40-r94`
-- `v13.40-r93`
+- `v0.41.48` — aktuálny stabilný základ, `plugin/update/stable-modern.json`
+- `v0.41.46`
+- `v0.41.45`
 
-Sú to presne štyri aktuálne GitHub Releases. `plugin/update/stable.json` smeruje na r4; `plugin/update/candidate.json` **stále smeruje na r93** ako kompatibilný prechod zo starej opkg identity. Preto je r93 nielen historickým rollbackom, ale aj chráneným migračným medzistupňom. Bez jeho testovanej náhrady ho neodstraňuj.
+Aktuálny podpísaný runtime: **0.41.49**, generácia 3. Nebola zmenená stabilná distribúcia IPK. Historické migračné mosty r93 a r6 boli vyradené z distribúcie; veľmi staré inštalácie používajú ručne aktuálny podpísaný IPK po zálohe nastavení. Staršia dokumentácia o štyroch Releases a migračných výnimkách je historická a neplatí pre aktuálnu čistiacu politiku.
 
-V `main` nie sú historické inštalačné IPK v `packages/`, `build/` ani `dist/`; balíky patria do GitHub Releases, a `plugin/resources.tar.gz` je **funkčný zdrojový asset**, nie starý inštalačný balík. Existujúce `.github/workflows/cleanup-releases.yml` pracuje iba s explicitnou žiadosťou a kontrolami; jeho automatiku nerozširovať bez overeného návratového postupu.
-
-Nové vydávanie musí rešpektovať maximálne štyri ostré verzie a zároveň migration exceptions, verzované URL, SHA, opkg identitu a používané súbory. Git história, testy, zdrojový kód, nastavenia a schválené CAM správanie zostávajú zachované.
-
-Spoločný checkpoint: [FullHDGlass/docs/ECOSYSTEM-CLEANUP-CHECKPOINT-20261123.md](https://github.com/Evolution-by-Warder/FullHDGlass-Warder-Evolution/blob/main/docs/ECOSYSTEM-CLEANUP-CHECKPOINT-20261123.md).
+Spoločný chránený systém Trezor riadi publikovanie; starý samostatný plánovač retencie je historický, nesmie prepisovať aktuálne centrálne pravidlo. Neodstraňovať aktuálne feedy, objekty potrebné pre platné runtime manifesty, zdrojový kód, nastavenia ani používateľské údaje. Historické Git commity a tagy sa neprepisujú. Zachovať `main` a aktívnu vydávaciu vetvu `original-python314`. Funkčný `plugin/resources.tar.gz` nie je starý inštalačný balík.
