@@ -49,7 +49,7 @@ Glass System Utility (GSU) — набор диагностических и се
 
 ## Inštalácia a aktualizácia
 
-Pri novej inštalácii použite [aktuálny IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk) a správcu lokálnych balíkov. Pri existujúcej inštalácii použite zabudovaný aktualizátor GSU; staršia prírastková ponuka 0.41.47 nie je aktualizáciou už nainštalovanej verzie 0.41.48. Pri starých verziách sa riaďte [migračným postupom](docs/PACKAGE-GROUP-MIGRATION.md). Inštalačný adresár `Plugins/Extensions/GlassSysUtil` zostáva zachovaný.
+Pri novej inštalácii použite [aktuálny IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk) a správcu lokálnych balíkov. Pri existujúcej inštalácii použite zabudovaný aktualizátor GSU; staršia prírastková ponuka 0.41.47 nie je aktualizáciou už nainštalovanej verzie 0.41.48. Pri veľmi starých verziách už historické automatické migračné mosty r93/r6 nie sú dostupné. Zálohujte nastavenia a použite ručne aktuálny podpísaný IPK 0.41.48 v správcovi balíkov; pri nekompatibilnej starej identite nepoužívajte vynútenú inštaláciu. Pozri [historický migračný záznam](docs/PACKAGE-GROUP-MIGRATION.md). Inštalačný adresár `Plugins/Extensions/GlassSysUtil` zostáva zachovaný.
 
 Aktualizátor overuje veľkosť, SHA256 a obsah balíka pred inštaláciou. Automatická aj ručná ponuka používa preložené potvrdenie **Nie / Áno**. Bez novej verzie alebo pri chybe zostáva **Naspäť**.
 
@@ -68,7 +68,7 @@ python3 -m unittest discover -s plugin/tests -q
 python3 plugin/tools/build_ipk.py
 ```
 
-Chránený systém vydávania Trezor overuje a podpisuje produkčný balík a aktualizačné manifesty. Staré kanály slúžia na kompatibilnú migráciu; aktuálny moderný základ je 0.41.48. [Postup vydávania](docs/VYDAVANIE.md).
+Chránený systém vydávania Trezor overuje a podpisuje produkčný balík a aktualizačné manifesty. Staré kanály sú zachované iba ako historické technické adresy; ich pôvodné migračné IPK už nie sú dostupné. Aktuálny moderný základ je 0.41.48. [Postup vydávania](docs/VYDAVANIE.md).
 
 ## Autorstvo
 
@@ -76,4 +76,4 @@ Projekt vychádza z Glass System Utility 13.20. Pôvodné autorstvo a potrebné 
 
 ## Zaradenie v správcovi pluginov — 30. október 2026
 
-**Historické zaradenie v správcovi balíkov → Balíčky s rozšíreniami → gsu-warder-evolution**. Vtedajší inštalačný súbor: `enigma2-plugin-extensions-gsu_0.41.5_all.ipk`. Staršie verzie cez vstavaný aktualizátor najskôr nainštalujú kompatibilný r93; po reštarte GUI nasleduje 13.41-r6. [Prechod, zachovanie nastavení a overenie](docs/PACKAGE-GROUP-MIGRATION.md). [Kontrola všetkých troch skupín](docs/PLUGIN-PACKAGE-GROUPS.json).
+**Historické zaradenie v správcovi balíkov → Balíčky s rozšíreniami → gsu-warder-evolution**. Vtedajší inštalačný súbor: `enigma2-plugin-extensions-gsu_0.41.5_all.ipk`. Historický prechod cez r93 a 13.41-r6 bol vyradený z distribúcie; veľmi staré inštalácie dnes používajú ručne aktuálny podpísaný IPK 0.41.48. [Prechod, zachovanie nastavení a overenie](docs/PACKAGE-GROUP-MIGRATION.md). [Kontrola všetkých troch skupín](docs/PLUGIN-PACKAGE-GROUPS.json).
