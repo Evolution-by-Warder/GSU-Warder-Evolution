@@ -55,7 +55,7 @@ Aktualizátor overuje veľkosť, SHA256 a obsah balíka pred inštaláciou. Auto
 
 ## Jazyky a kompatibilita
 
-Rozhranie sleduje jazyk prijímača a podporuje 20 jazykov. Dni, mesiace, aktualizácie a texty diagnostických centier; pôvodné preklady a anglický fallback sú zachované. [Rozsah lokalizácie](plugin/LOCALIZATION.md).
+Rozhranie sleduje jazyk prijímača. Aktuálne vydávacie poznámky používajú 20 jazykov vrátane RU; základný IPK zachováva aj samostatný historický UI katalóg `uk`. Dni, mesiace, aktualizácie a texty diagnostických centier; pôvodné preklady a anglický fallback sú zachované. [Rozsah lokalizácie](plugin/LOCALIZATION.md).
 
 Vývojové kontroly používajú Python 3.14.7; používateľské overenie prebehlo na OpenATV 8. Nie je tým potvrdená funkčnosť na každom modeli a image ani nepoužívané CCcam/Mbox/samostatné SRV služby.
 
