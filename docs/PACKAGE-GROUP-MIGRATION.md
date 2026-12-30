@@ -1,5 +1,9 @@
 # GSU — správne zaradenie balíka, 30. október 2026
 
+> **Aktuálny stav 30.12.2026:** nižšie uvedený postup je historický záznam, nie návod na aktuálnu automatickú migráciu. Staré Release balíky r93 a 13.41-r6 boli v rámci schváleného čistenia vyradené. Veľmi staré inštalácie: zálohujte nastavenia a použite ručne [aktuálny podpísaný IPK 0.41.48](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.48) a štandardného správcu balíkov. Pri nekompatibilnej starej identite balíka nevnucujte inštaláciu ani neupravujte databázu opkg. Moderný stabilný aktualizátor zostáva bez zmeny.
+
+## Historický záznam z 30.10.2026
+
 Cieľová identita je `enigma2-plugin-extensions-gsu-warder-evolution`. Správca OpenATV rozdelí tento názov na kategóriu `extensions` a položku `gsu-warder-evolution`. PiconHub je už v rozšíreniach a FullHDGlass vo vzhľadoch; ich vnútorné identity sa nemenia.
 
 Staré aktualizátory kontrolujú presný názov súboru aj vnútorný Package. Preto pôvodné adresy `plugin/update/candidate.json` a `restoration/update/candidate.json` zostanú na kompatibilnom r93 s pôvodnou identitou. Jeho aktualizátor číta nový `plugin/update/stable.json`, ktorý ponúkne r94 s požadovanou identitou. Inštalácia z r92: aktualizovať na r93, reštartovať GUI, otvoriť GSU a aktualizovať na r94. Nepreskakovať tento prechod ručnou inštaláciou r94 cez starší balík.

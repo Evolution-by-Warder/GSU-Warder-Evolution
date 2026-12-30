@@ -2,7 +2,7 @@
 
 Aktuálna stabilná verzia: **0.41.48**, podpísaný základný IPK `enigma2-plugin-extensions-gsu_0.41.48_all.ipk`. Aktuálne vydávanie prebieha chráneným systémom Trezor; [moderný feed](../plugin/update/stable-modern.json). Pôvodný identifikátor `Plugins/Extensions/GlassSysUtil` sa nemení. Prírastková generácia 2 (0.41.47) nie je novšia než tento základ.
 
-Nasledujúci historický postup sa vzťahuje na pôvodný kanál `original-python314` a kompatibilné migračné mosty r93/r6, nie na aktuálne vydávanie.
+Nasledujúci historický postup sa vzťahuje na pôvodný kanál `original-python314` a niekdajšie migračné mosty r93/r6, nie na aktuálne vydávanie. Ich Release balíky boli 30.12.2026 schváleným čistením vyradené; pri veľmi starých inštaláciách sa používa ručne aktuálny podpísaný IPK 0.41.48.
 
 ## Overenie
 
