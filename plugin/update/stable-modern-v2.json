@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "product": "Glass System Utility Warder Evolution",
+  "channel": "stable-modern",
+  "release": {
+    "version": "0.41.50",
+    "tag": "v0.41.50",
+    "url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.50/enigma2-plugin-extensions-gsu_0.41.50_all.ipk",
+    "sha256": "941514a5be2643af590fde421b020a7991cb4cf3182b61906c2540bfe6375cbe",
+    "bytes": 8641392,
+    "release_url": "https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.50",
+    "notes": "Updates save storage by avoiding unnecessary file copies; obsolete generations are removed when no longer in use. Uninstall cleans its own update files and caches while preserving settings.",
+    "notes_i18n": {
+      "al": "Përditësimet shmangin kopjet e panevojshme të skedarëve; gjeneratat e vjetra hiqen kur nuk përdoren më. Çinstalimi pastron të dhënat e përditësimit dhe cache-in e vet, duke ruajtur cilësimet.",
+      "cs": "Aktualizace šetří paměť bez zbytečných kopií souborů; staré generace se odstraní, když se již nepoužívají. Odinstalace odstraní vlastní aktualizační soubory a mezipaměť, nastavení zachová.",
+      "de": "Updates sparen Speicher durch Vermeidung unnötiger Dateikopien; nicht mehr verwendete Generationen werden entfernt. Die Deinstallation löscht eigene Update-Dateien und den Cache, Einstellungen bleiben erhalten.",
+      "el": "Οι ενημερώσεις εξοικονομούν χώρο χωρίς περιττά αντίγραφα αρχείων· οι παλιές γενιές αφαιρούνται όταν δεν χρησιμοποιούνται πλέον. Η απεγκατάσταση καθαρίζει τα δικά της αρχεία ενημερώσεων και την προσωρινή μνήμη, διατηρώντας τις ρυθμίσεις.",
+      "en": "Updates save storage by avoiding unnecessary file copies; obsolete generations are removed when no longer in use. Uninstall cleans its own update files and caches while preserving settings.",
+      "es": "Las actualizaciones ahorran espacio evitando copias innecesarias de archivos; las generaciones antiguas se eliminan cuando dejan de usarse. La desinstalación limpia sus propios archivos de actualización y cachés, conservando los ajustes.",
+      "et": "Uuendused säästavad ruumi, vältides tarbetuid failikoopiaid; vanad põlvkonnad eemaldatakse, kui neid enam ei kasutata. Eemaldamine puhastab oma uuendusfailid ja vahemälu, säilitades seaded.",
+      "fa": "به‌روزرسانی‌ها با جلوگیری از کپی‌های اضافی فایل، فضای ذخیره‌سازی را کاهش می‌دهند؛ نسل‌های قدیمی پس از پایان استفاده حذف می‌شوند. حذف نصب فایل‌های به‌روزرسانی و حافظهٔ موقت خود را پاک می‌کند و تنظیمات را حفظ می‌کند.",
+      "fr": "Les mises à jour économisent de l’espace en évitant les copies inutiles de fichiers ; les anciennes générations sont supprimées lorsqu’elles ne sont plus utilisées. La désinstallation nettoie ses propres fichiers de mise à jour et caches, tout en conservant les réglages.",
+      "hu": "A frissítések a fölösleges fájlmásolatok elkerülésével helyet takarítanak meg; a régi generációk használaton kívül törlődnek. Az eltávolítás törli a saját frissítési fájlokat és gyorsítótárat, a beállításokat megőrzi.",
+      "it": "Gli aggiornamenti risparmiano spazio evitando copie inutili dei file; le vecchie generazioni vengono rimosse quando non sono più utilizzate. La disinstallazione pulisce i propri file di aggiornamento e le cache, conservando le impostazioni.",
+      "lt": "Naujinimai taupo vietą išvengiant nereikalingų failų kopijų; senos kartos pašalinamos, kai nebenaudojamos. Šalinant programą išvalomi jos naujinimo failai ir talpyklos, išsaugant nustatymus.",
+      "nl": "Updates besparen opslagruimte door onnodige bestandskopieën te vermijden; oude generaties worden verwijderd zodra ze niet meer worden gebruikt. De-installatie ruimt eigen updatebestanden en caches op met behoud van instellingen.",
+      "pl": "Aktualizacje oszczędzają miejsce dzięki unikaniu zbędnych kopii plików; stare generacje są usuwane, gdy nie są już używane. Odinstalowanie usuwa własne pliki aktualizacji i pamięć podręczną, zachowując ustawienia.",
+      "pt": "As atualizações poupam espaço evitando cópias desnecessárias de ficheiros; as gerações antigas são removidas quando deixam de ser utilizadas. A desinstalação limpa os próprios ficheiros de atualização e caches, mantendo as definições.",
+      "ro": "Actualizările economisesc spațiu evitând copiile inutile de fișiere; generațiile vechi sunt eliminate când nu mai sunt utilizate. Dezinstalarea curăță propriile fișiere de actualizare și memoria cache, păstrând setările.",
+      "ru": "Обновления экономят место, исключая ненужные копии файлов; устаревшие поколения удаляются, когда больше не используются. При удалении очищаются собственные файлы обновлений и кэш, настройки сохраняются.",
+      "sk": "Aktualizácie šetria úložisko bez zbytočných kópií súborov; staré generácie sa odstránia, keď sa už nepoužívajú. Odinštalovanie vyčistí vlastné aktualizačné súbory a vyrovnávaciu pamäť, nastavenia zachová.",
+      "tr": "Güncellemeler gereksiz dosya kopyalarını önleyerek depolama alanından tasarruf eder; eski nesiller artık kullanılmadığında kaldırılır. Kaldırma işlemi kendi güncelleme dosyalarını ve önbelleklerini temizler, ayarları korur.",
+      "zh": "更新避免不必要的文件副本以节省存储空间；旧版本在不再使用时删除。卸载会清理自身的更新文件和缓存，同时保留设置。"
+    },
+    "warder_signature": {
+      "manifest_b64": "eyJiYWxpayI6ImVuaWdtYTItcGx1Z2luLWV4dGVuc2lvbnMtZ3N1LXdhcmRlci1ldm9sdXRpb24iLCJjb21taXQiOiI2YzJiOGNjZmExZmQwMDA2MTFhMjZiNzA3MWM0NmFmZjEzYTdkYWI5Iiwia2FuYWwiOiJzdGFibGUiLCJwcm9qZWt0IjoiRXZvbHV0aW9uLWJ5LVdhcmRlci9HU1UtV2FyZGVyLUV2b2x1dGlvbiIsInNjaGVtYSI6MSwic2hhMjU2IjoiOTQxNTE0YTViZTI2NDNhZjU5MGZkZTQyMWIwMjBhNzk5MWNiNGNmMzE4MmI2MTkwNmMyNTQwYmZlNjM3NWNiZSIsInZlcnppYSI6IjAuNDEuNTAiLCJ2ZXJ6aWFfYmFsaWthIjoiMTowLjQxLjUwIn0K",
+      "podpis_b64": "PUNIe55K+rvCs5IcM0RA3fLblmrOgM3b7ArBdcZhtXW+ZXaEECbr2y4LdBJPBnYyvbk3OgsHI2b0hXRjI/pfDQ=="
+    }
+  }
+}
