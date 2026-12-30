@@ -1,6 +1,10 @@
 # Glass System Utility – Warder Evolution
 
-## Aktuálne stabilné vydanie
+## Aktuálne podpísané vydanie
+
+**0.41.49** · [Podpísaný prírastkový kanál](plugin/update/runtime/manifest.json). Výsledok kontroly sa zobrazuje priamo v GSU; centrum projektov odlišuje nainštalovaný a stabilný IPK od runtime aktualizácií. Merací engine nezmenený.
+
+## Stabilný inštalačný IPK
 
 **0.41.48** · [GitHub vydanie](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/tag/v0.41.48) · [Stiahnuť IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk).
 
@@ -49,9 +53,9 @@ Glass System Utility (GSU) — набор диагностических и се
 
 ## Inštalácia a aktualizácia
 
-Pri novej inštalácii použite [aktuálny IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk) a správcu lokálnych balíkov. Pri existujúcej inštalácii použite zabudovaný aktualizátor GSU; staršia prírastková ponuka 0.41.47 nie je aktualizáciou už nainštalovanej verzie 0.41.48. Pri veľmi starých verziách už historické automatické migračné mosty r93/r6 nie sú dostupné. Zálohujte nastavenia a použite ručne aktuálny podpísaný IPK 0.41.48 v správcovi balíkov; pri nekompatibilnej starej identite nepoužívajte vynútenú inštaláciu. Pozri [historický migračný záznam](docs/PACKAGE-GROUP-MIGRATION.md). Inštalačný adresár `Plugins/Extensions/GlassSysUtil` zostáva zachovaný.
+Pri novej inštalácii použite [aktuálny IPK](https://github.com/Evolution-by-Warder/GSU-Warder-Evolution/releases/download/v0.41.48/enigma2-plugin-extensions-gsu_0.41.48_all.ipk) a správcu lokálnych balíkov. Pri existujúcej inštalácii použite zabudovaný aktualizátor GSU; aktuálna podpísaná prírastková aktualizácia 0.41.49 nadväzuje na základný IPK 0.41.48. Pri veľmi starých verziách už historické automatické migračné mosty r93/r6 nie sú dostupné. Zálohujte nastavenia a použite ručne aktuálny podpísaný IPK 0.41.48 v správcovi balíkov; pri nekompatibilnej starej identite nepoužívajte vynútenú inštaláciu. Pozri [historický migračný záznam](docs/PACKAGE-GROUP-MIGRATION.md). Inštalačný adresár `Plugins/Extensions/GlassSysUtil` zostáva zachovaný.
 
-Aktualizátor overuje veľkosť, SHA256 a obsah balíka pred inštaláciou. Automatická aj ručná ponuka používa preložené potvrdenie **Nie / Áno**. Bez novej verzie alebo pri chybe zostáva **Naspäť**.
+Aktualizátor overuje veľkosť, SHA256 a obsah balíka pred inštaláciou. Automatická aj ručná ponuka používa preložené potvrdenie **Nie / Áno**. Výsledok ručnej kontroly vrátane chyby sa zobrazuje priamo v príslušnom okne GSU; nová verzia vyžaduje potvrdenie.
 
 ## Jazyky a kompatibilita
 
